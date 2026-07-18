@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ebike Repair Toolkit</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Technician dashboard</p>
+        <h1>Ebike Repair Toolkit</h1>
+      </div>
+      <div class="status-pill" id="storageStatus">Saved locally</div>
+    </header>
+
+    <main>
+      <section class="tab-panel active" id="dashboardPanel" aria-labelledby="dashboardTab">
+        <div class="section-header">
+          <h2>Dashboard</h2>
+          <p>Working estimates for owner checks and technician notes.</p>
+        </div>
+
+        <div class="grid two">
+          <article class="card">
+            <h3>Ebike Details</h3>
+            <label>
+              Ebike model
+              <input id="dashModel" type="text" autocomplete="off">
+            </label>
+            <label>
+              Battery specification
+              <input id="dashBatterySpec" type="text" autocomplete="off">
+            </label>
+            <label>
+              Controller specification
+              <input id="dashControllerSpec" type="text" autocomplete="off">
+            </label>
+            <label>
+              Current voltage input
+              <div class="input-row">
+                <input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0">
+                <span>V</span>
+              </div>
+            </label>
+          </article>
+
+          <article class="card result-card">
+            <h3>Battery Estimate</h3>
+            <div class="metric">
+              <span>Estimated battery percentage</span>
+              <strong id="dashPercent">--</strong>
+            </div>
+            <div class="meter" aria-hidden="true">
+              <div id="dashMeter"></div>
+            </div>
+            <div class="metric">
+              <span>Estimated remaining Wh</span>
+              <strong id="dashWh">--</strong>
+            </div>
+            <p class="notice">Voltage-based battery percentage is an estimate only, not an exact state of charge.</p>
+          </article>
+        </div>
+
+        <article class="card note-card">
+          <h3>Today's Note</h3>
+          <textarea id="dashNote" rows="5" placeholder="Add inspection notes, symptoms, parts to check, or wiring reminders."></textarea>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="batteryPanel" aria-labelledby="batteryTab">
+        <div class="section-header">
+          <h2>Battery Calculator</h2>
+          <p>Clearly labelled estimates for battery energy, accessory use, and charging time.</p>
+        </div>
+
+        <div class="grid two">
+          <article class="card">
+            <h3>Battery Inputs</h3>
+            <div class="field-grid">
+              <label>
+                Battery nominal voltage
+                <div class="input-row"><input id="batteryNominal" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
+              </label>
+              <label>
+                Full reference voltage
+                <div class="input-row"><input id="batteryFull" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
+              </label>
+              <label>
+                Low reference voltage
+                <div class="input-row"><input id="batteryLow" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
+              </label>
+              <label>
+                Current battery voltage
+                <div class="input-row"><input id="batteryCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
+              </label>
+              <label>
+                Battery capacity
+                <div class="input-row"><input id="batteryAh" type="number" inputmode="decimal" step="0.1" min="0"><span>Ah</span></div>
+              </label>
+              <label>
+                Charger current
+                <div class="input-row"><input id="chargerCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>A</span></div>
+              </label>
+              <label>
+                Accessory load
+                <div class="input-row"><input id="accessoryLoad" type="number" inputmode="decimal" step="1" min="0"><span>W</span></div>
+              </label>
+              <label>
+                Expected usage time
+                <div class="input-row"><input id="usageHours" type="number" inputmode="decimal" step="0.25" min="0"><span>h</span></div>
+              </label>
+            </div>
+          </article>
+
+          <article class="card result-card">
+            <h3>Calculated Estimates</h3>
+            <div class="metric"><span>Total battery energy</span><strong id="totalWh">--</strong></div>
+            <div class="metric"><span>Estimated remaining percentage</span><strong id="remainingPercent">--</strong></div>
+            <div class="metric"><span>Estimated remaining Wh</span><strong id="remainingWh">--</strong></div>
+            <div class="metric"><span>Accessory energy use</span><strong id="accessoryWh">--</strong></div>
+            <div class="metric"><span>Battery consumed by accessories</span><strong id="accessoryPercent">--</strong></div>
+            <div class="metric"><span>Approximate charging time</span><strong id="chargeTime">--</strong></div>
+            <p class="notice">Estimate only: voltage sag, battery age, temperature, BMS limits, and load can change real results.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="upgradePanel" aria-labelledby="upgradeTab">
+        <div class="section-header">
+          <h2>Upgrade Advisor</h2>
+          <p>Select planned accessories to estimate 12V converter load and wiring needs.</p>
+        </div>
+
+        <div class="grid upgrade-grid">
+          <article class="card accessory-card">
+            <h3>Electrical Accessories</h3>
+            <div id="accessoryList" class="accessory-list"></div>
+          </article>
+
+          <article class="card result-card sticky-results">
+            <h3>Load Results</h3>
+            <div class="metric"><span>Total accessory load</span><strong id="upgradeLoad">0 W</strong></div>
+            <div class="metric"><span>Total output current at 12V</span><strong id="outputCurrent">0 A</strong></div>
+            <div class="metric"><span>48V battery-side current at 90%</span><strong id="inputCurrent">0 A</strong></div>
+            <div class="metric"><span>Energy consumed over 1 hour</span><strong id="hourEnergy">0 Wh</strong></div>
+            <div class="metric"><span>48V 19.2Ah battery used per hour</span><strong id="hourPercent">0%</strong></div>
+
+            <div class="recommendation" id="recommendationBox">
+              <div class="status-banner low" id="safetyStatus">LOW LOAD</div>
+              <div class="metric"><span>Recommended converter</span><strong id="recConverter">48V to 12V 10A</strong></div>
+              <div class="metric"><span>Recommended fuse</span><strong id="recFuse">5A</strong></div>
+              <div class="metric"><span>Recommended connector</span><strong id="recConnector">XT30</strong></div>
+              <div class="metric"><span>Recommended wire size</span><strong id="recWire">1.0-1.5 mm²</strong></div>
+              <div class="metric"><span>Battery impact level</span><strong id="impactLevel">Low</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card warning-card">
+          <h3>Safety Notes</h3>
+          <ul>
+            <li>Disconnect the battery before wiring.</li>
+            <li>Fuse the positive converter branch close to the battery.</li>
+            <li>Do not connect the converter to throttle, Hall sensor, brake sensor or display signal wires.</li>
+            <li>Do not combine two separate 12V power outputs directly.</li>
+            <li>Do not include speed unlock, limiter bypass or illegal power modification.</li>
+            <li>Singapore reminder: keep ebike electrical work compliant with local LTA rules and road safety requirements.</li>
+            <li>Lithium battery fire warning: damaged, overheated, punctured, or incorrectly wired packs can ignite. Stop use if there is swelling, smoke, heat, or chemical smell.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main sections">
+      <button class="nav-btn active" id="dashboardTab" type="button" data-tab="dashboardPanel">Dashboard</button>
+      <button class="nav-btn" id="batteryTab" type="button" data-tab="batteryPanel">Battery</button>
+      <button class="nav-btn" id="upgradeTab" type="button" data-tab="upgradePanel">Upgrade</button>
+    </nav>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
