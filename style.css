@@ -70,30 +70,75 @@ h3 { margin-bottom: 16px; font-size: 1.12rem; letter-spacing: 0; }
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
-.hero-dashboard {
+.home-app {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.05fr);
   gap: 16px;
   margin-bottom: 16px;
 }
 
-.battery-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
+.ev-battery-card {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 250px;
+  gap: 18px;
+  min-height: 520px;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(45, 212, 191, 0.18), transparent 18rem),
+    linear-gradient(180deg, #121b26, #0c121a);
 }
 
-.hero-copy h2 {
-  font-size: clamp(2rem, 8vw, 4.4rem);
-  line-height: 0.95;
-  margin-bottom: 14px;
+.home-status-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.hero-copy p {
-  max-width: 560px;
+.status-chip {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: #dbeafe;
+  background: rgba(96, 165, 250, 0.12);
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+
+.status-chip.charging {
+  border-color: rgba(45, 212, 191, 0.58);
+  color: #ccfbf1;
+  background: rgba(45, 212, 191, 0.15);
+}
+
+.mini-model {
   color: var(--muted);
-  line-height: 1.5;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.voltage-display {
+  text-align: center;
+}
+
+.voltage-display span {
+  display: block;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.voltage-display strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(3rem, 13vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: 0;
 }
 
 .soc-ring {
@@ -128,48 +173,130 @@ h3 { margin-bottom: 16px; font-size: 1.12rem; letter-spacing: 0; }
   font-weight: 800;
 }
 
-.charge-card {
+.soc-ring-large {
+  width: min(76vw, 290px);
+  height: min(76vw, 290px);
+  box-shadow: inset 0 0 0 18px #101720, 0 22px 50px rgba(0, 0, 0, 0.36);
+}
+
+.soc-ring-large div {
+  width: calc(100% - 72px);
+  height: calc(100% - 72px);
+}
+
+.soc-ring-large span {
+  font-size: clamp(3rem, 15vw, 5.2rem);
+}
+
+.voltage-quick-input {
+  width: min(100%, 280px);
+  margin: 0;
+}
+
+.ev-summary-card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 16px;
+  justify-content: space-between;
 }
 
-.charge-time {
-  margin-bottom: 10px;
-  font-size: clamp(2.6rem, 10vw, 4.8rem);
-  font-weight: 900;
-  line-height: 0.95;
-}
-
-.quick-status-grid {
+.summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 16px;
 }
 
-.status-tile {
-  border: 1px solid var(--line);
+.summary-tile {
+  min-height: 132px;
+  border: 1px solid rgba(166, 180, 194, 0.16);
   border-radius: 8px;
   padding: 14px;
-  background: rgba(16, 23, 32, 0.9);
+  background: #101720;
 }
 
-.status-tile span {
+.summary-tile span {
   display: block;
-  margin-bottom: 6px;
+  min-height: 42px;
   color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.25;
 }
 
-.status-tile strong {
-  font-size: 1.3rem;
+.summary-tile strong {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(1.65rem, 5vw, 2.45rem);
+  line-height: 1;
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-actions .action-btn {
+  min-height: 60px;
+  font-size: 1rem;
+}
+
+.card-header-inline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-header-inline p {
+  margin: -8px 0 0;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.chart-shell {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0f151d;
+}
+
+#voltageHistoryChart {
+  display: block;
+  min-width: 620px;
+  width: 100%;
+  height: auto;
+}
+
+.compact-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.6fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+.compact-form label {
+  margin: 0;
+}
+
+.compact-history {
+  margin-top: 14px;
+}
+
+.voltage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 10px;
 }
 
 .dashboard-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
+}
+
+.sub-section {
+  margin-top: 18px;
 }
 
 .maintenance-card .status-banner {
@@ -309,6 +436,7 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
   font-weight: 800;
   cursor: pointer;
 }
+.action-btn.primary { background: linear-gradient(180deg, #2dd4bf, #14b8a6); color: #04110f; border-color: rgba(45, 212, 191, 0.8); }
 .action-btn.secondary { border-color: var(--line); background: #101720; color: var(--muted); }
 .action-btn.danger { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.18); }
 .choice-grid { display: grid; gap: 10px; }
@@ -391,20 +519,24 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
 }
 
 @media (max-width: 980px) {
-  .grid.two, .upgrade-grid, .wiring-grid, .field-grid, .accessory-list, .hero-dashboard, .dashboard-grid { grid-template-columns: 1fr; }
+  .grid.two, .upgrade-grid, .wiring-grid, .field-grid, .accessory-list, .home-app, .dashboard-grid { grid-template-columns: 1fr; }
   .sticky-results { position: static; }
   .bottom-nav { grid-template-columns: repeat(3, minmax(92px, 1fr)); }
+  .ev-battery-card { min-height: auto; }
 }
 @media (max-width: 560px) {
   .app-shell { padding: 14px 12px 156px; }
   .topbar { align-items: flex-start; flex-direction: column; }
   h1 { font-size: 2.2rem; }
   .card { padding: 14px; }
-  .battery-hero { grid-template-columns: 1fr; gap: 18px; }
+  .home-status-row { align-items: flex-start; flex-direction: column; }
+  .mini-model { text-align: left; }
   .soc-ring { width: 150px; height: 150px; justify-self: center; }
   .soc-ring div { width: 106px; height: 106px; }
-  .quick-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .charge-time { font-size: 3rem; }
+  .soc-ring-large { width: min(78vw, 250px); height: min(78vw, 250px); }
+  .soc-ring-large div { width: calc(100% - 62px); height: calc(100% - 62px); }
+  .summary-grid, .home-actions, .compact-form, .voltage-row { grid-template-columns: 1fr; }
+  .summary-tile { min-height: 108px; }
   .accessory-item { grid-template-columns: 40px minmax(0, 1fr) 88px; }
   .bottom-nav { bottom: 8px; grid-template-columns: repeat(2, 1fr); }
   .nav-btn { min-height: 50px; font-size: 0.88rem; }

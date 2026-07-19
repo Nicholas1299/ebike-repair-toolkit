@@ -1,7 +1,8 @@
 const storageKeys = {
   dashboard: "ebikeRepairToolkit.dashboard",
   diagnosticReports: "ebikeRepairToolkit.diagnosticReports.v02",
-  healthRecords: "ebikeRepairToolkit.healthRecords.v02"
+  healthRecords: "ebikeRepairToolkit.healthRecords.v02",
+  voltageHistory: "ebikeRepairToolkit.voltageHistory.v01"
 };
 
 const batteryData = {
@@ -38,6 +39,8 @@ const defaults = {
     chargerCurrent: 3,
     targetVoltage: 54.1,
     chargeEfficiency: 88,
+    rangeFullKm: 65,
+    chargingActive: false,
     note: ""
   },
   battery: {
@@ -164,6 +167,7 @@ const componentInfo = {
 let diagnosisState = { symptom: null, step: 0, answers: {} };
 let lastDiagnosisReport = null;
 let lastHealthResult = null;
+let chargingActive = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -209,6 +213,11 @@ function formatNumber(value, decimals = 1) {
   return value.toFixed(decimals);
 }
 
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = value;
+}
+
 function estimatedPercent(voltage, low, full) {
   if (!Number.isFinite(voltage) || full <= low) return 0;
   return clamp(((voltage - low) / (full - low)) * 100, 0, 100);
@@ -251,6 +260,8 @@ function saveDashboard() {
     chargerCurrent: numberValue("dashChargerCurrent"),
     targetVoltage: numberValue("dashTargetVoltage"),
     chargeEfficiency: numberValue("dashChargeEfficiency"),
+    rangeFullKm: defaults.dashboard.rangeFullKm,
+    chargingActive,
     note: $("dashNote").value
   };
   storageManager.write(storageKeys.dashboard, data);
@@ -267,6 +278,7 @@ function loadDashboard() {
   $("dashTargetVoltage").value = Number.isFinite(Number(data.targetVoltage)) ? Number(data.targetVoltage).toFixed(1) : defaults.dashboard.targetVoltage;
   $("dashChargeEfficiency").value = Number.isFinite(Number(data.chargeEfficiency)) ? Number(data.chargeEfficiency).toFixed(0) : defaults.dashboard.chargeEfficiency;
   $("dashNote").value = data.note;
+  chargingActive = Boolean(data.chargingActive);
 }
 
 function estimateFullChargeTime(currentVoltage, chargerCurrent, targetVoltage, efficiencyPercent) {
@@ -308,31 +320,139 @@ function formatFullAt(hours) {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function estimateRangeKm(percent) {
+  if (!Number.isFinite(percent)) return null;
+  return defaults.dashboard.rangeFullKm * (clamp(percent, 0, 100) / 100);
+}
+
+function getLatestHealthSummary() {
+  const records = storageManager.read(storageKeys.healthRecords, []);
+  if (records.length && Number.isFinite(Number(records[0].healthScore))) {
+    return `${formatNumber(Number(records[0].healthScore), 0)}/100`;
+  }
+  const voltage = numberValue("dashVoltage");
+  if (voltage <= 40) return "Critical low voltage";
+  const soc = interpolateSoc(voltage);
+  if (soc != null && soc < 20) return "Low charge";
+  return "Monitor";
+}
+
+function updateChargingStatus() {
+  const pill = $("chargingStatusPill");
+  const startButton = $("startChargingBtn");
+  const status = chargingActive ? "[CHARGING] Active session" : "[RESTING] Battery estimate";
+  if (pill) {
+    pill.textContent = status;
+    pill.className = chargingActive ? "status-chip charging" : "status-chip";
+  }
+  if (startButton) startButton.textContent = chargingActive ? "Stop Charging" : "Start Charging";
+}
+
 function updateDashboard() {
   const voltage = numberValue("dashVoltage");
   const percent = interpolateSoc(voltage) ?? estimatedPercent(voltage, batteryData.lowVoltage, defaults.battery.full);
   const totalWh = batteryData.nominalVoltage * batteryData.capacityAh;
   const charge = estimateFullChargeTime(voltage, numberValue("dashChargerCurrent"), numberValue("dashTargetVoltage"), numberValue("dashChargeEfficiency"));
-  $("dashPercent").textContent = `${formatNumber(percent, 0)}%`;
-  $("dashWh").textContent = `${formatNumber(totalWh * (percent / 100), 0)} Wh`;
-  $("dashWhToFull").textContent = charge.errors.length ? "Check inputs" : `${formatNumber(charge.whToFull, 0)} Wh`;
-  $("dashChargeTime").textContent = charge.errors.length ? "--" : formatDuration(charge.hours);
-  $("dashFullAt").textContent = charge.errors.length ? "--" : formatFullAt(charge.hours);
-  $("dashChargerSummary").textContent = `${formatNumber(numberValue("dashChargerCurrent"), 1)}A`;
-  $("dashChargeValidation").textContent = charge.errors.join(" ");
-  const status = $("dashMaintenanceStatus");
-  if (voltage <= 40) {
-    status.className = "status-banner high";
-    status.textContent = "[WARNING] Low-voltage reference reached";
-  } else if (charge.errors.length) {
-    status.className = "status-banner moderate";
-    status.textContent = "[CAUTION] Check charging inputs";
-  } else {
-    status.className = "status-banner low";
-    status.textContent = "[SAFE] Ready for routine checks";
-  }
+  const range = estimateRangeKm(percent);
+  setText("dashVoltageReadout", `${formatNumber(voltage, 1)}V`);
+  setText("dashPercent", `${formatNumber(percent, 0)}%`);
+  setText("dashRangeEstimate", range == null ? "-- km" : `${formatNumber(range, 0)} km`);
+  setText("dashBatteryHealthSummary", getLatestHealthSummary());
+  setText("dashWh", `${formatNumber(totalWh * (percent / 100), 0)} Wh`);
+  setText("dashWhToFull", charge.errors.length ? "Check inputs" : `${formatNumber(charge.whToFull, 0)} Wh`);
+  setText("dashChargeTime", charge.errors.length ? "--" : formatDuration(charge.hours));
+  setText("dashFullAt", charge.errors.length ? "--" : formatFullAt(charge.hours));
+  setText("dashChargerSummary", `${formatNumber(numberValue("dashChargerCurrent"), 1)}A`);
+  setText("dashChargeValidation", charge.errors.join(" "));
+  updateChargingStatus();
+  if ($("voltageRecordVoltage")) $("voltageRecordVoltage").value = formatNumber(voltage, 1);
   document.documentElement.style.setProperty("--dash-soc", `${clamp(percent, 0, 100) * 3.6}deg`);
   saveDashboard();
+}
+
+function readVoltageHistory() {
+  return storageManager.read(storageKeys.voltageHistory, []);
+}
+
+function saveVoltageHistory(records) {
+  storageManager.write(storageKeys.voltageHistory, records);
+}
+
+function addVoltageRecord(voltage = numberValue("dashVoltage"), status = chargingActive ? "Charging" : "Resting") {
+  const error = validateVoltage(voltage, true);
+  if (error) {
+    setText("voltageHistoryList", error);
+    return false;
+  }
+  const percent = interpolateSoc(voltage) ?? estimatedPercent(voltage, batteryData.lowVoltage, batteryData.mcPro.fullVoltage);
+  const records = readVoltageHistory();
+  records.unshift({
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    voltage,
+    percent,
+    status
+  });
+  saveVoltageHistory(records.slice(0, 60));
+  renderVoltageHistory();
+  return true;
+}
+
+function chartPoint(value, min, max, height, pad) {
+  if (max <= min) return height / 2;
+  return height - pad - ((value - min) / (max - min)) * (height - pad * 2);
+}
+
+function renderVoltageHistory() {
+  const chart = $("voltageHistoryChart");
+  const list = $("voltageHistoryList");
+  if (!chart || !list) return;
+  const records = readVoltageHistory();
+  const width = 680;
+  const height = 240;
+  const pad = 36;
+  if (!records.length) {
+    chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect><text x="${width / 2}" y="${height / 2}" fill="#a6b4c2" text-anchor="middle" font-size="16" font-weight="700">No voltage records yet</text>`;
+    list.innerHTML = "<p>No voltage records saved.</p>";
+    return;
+  }
+  const points = records.slice(0, 12).reverse();
+  const voltages = points.map((record) => Number(record.voltage)).filter(Number.isFinite);
+  const minV = Math.max(38, Math.min(...voltages) - 0.6);
+  const maxV = Math.min(55, Math.max(...voltages) + 0.6);
+  const stepX = points.length > 1 ? (width - pad * 2) / (points.length - 1) : 0;
+  const coords = points.map((record, index) => {
+    const x = pad + stepX * index;
+    const y = chartPoint(Number(record.voltage), minV, maxV, height, pad);
+    return { x, y, record };
+  });
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+    const y = pad + (height - pad * 2) * ratio;
+    const label = maxV - (maxV - minV) * ratio;
+    return `<line x1="${pad}" y1="${y}" x2="${width - pad}" y2="${y}" stroke="#243141" stroke-width="1"></line><text x="8" y="${y + 5}" fill="#a6b4c2" font-size="12">${formatNumber(label, 1)}V</text>`;
+  }).join("");
+  const path = coords.map((point) => `${point.x},${point.y}`).join(" ");
+  const circles = coords.map(({ x, y, record }) => {
+    const color = record.status === "Charging" ? "#2dd4bf" : "#60a5fa";
+    const label = `${new Date(record.timestamp).toLocaleString()} | ${formatNumber(Number(record.voltage), 1)}V | ${formatNumber(Number(record.percent), 0)}% | ${record.status}`;
+    return `<circle cx="${x}" cy="${y}" r="7" fill="${color}" stroke="#0b0f14" stroke-width="3"><title>${label}</title></circle>`;
+  }).join("");
+  chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect>${grid}<polyline fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${path}"></polyline>${circles}<text x="${pad}" y="24" fill="#eef4f8" font-size="14" font-weight="800">Voltage trend</text><text x="${width - pad}" y="${height - 10}" fill="#a6b4c2" text-anchor="end" font-size="12">Latest ${Math.min(records.length, 12)} records</text>`;
+  list.innerHTML = records.slice(0, 6).map((record) => `<div class="history-item voltage-row"><p><strong>${new Date(record.timestamp).toLocaleString()}</strong></p><p>${formatNumber(Number(record.voltage), 1)}V | ${formatNumber(Number(record.percent), 0)}% estimate | ${record.status}</p></div>`).join("");
+}
+
+function setupVoltageHistory() {
+  $("startChargingBtn").addEventListener("click", () => {
+    chargingActive = !chargingActive;
+    updateDashboard();
+  });
+  $("recordVoltageBtn").addEventListener("click", () => addVoltageRecord(numberValue("dashVoltage"), chargingActive ? "Charging" : "Resting"));
+  $("addVoltageRecord").addEventListener("click", () => {
+    const voltage = numberValue("voltageRecordVoltage");
+    const status = $("voltageRecordStatus").value;
+    addVoltageRecord(voltage, status);
+  });
+  renderVoltageHistory();
 }
 
 function updateBatteryCalculator() {
@@ -910,6 +1030,7 @@ function runInternalTests() {
     ["Repeated fuse stop", diagnosticRules.evaluate("fuseBlows", { repeatedFuse: "Yes" }).safetyLevel === "Critical"],
     ["Smoke stop", diagnosticRules.evaluate("dead", { severe: "Smoke" }).stop === "STOP USING THE BIKE"]
     ,["Charge prediction 50V to 54.1V", estimateFullChargeTime(50, 3, 54.1, 88).hours > 2]
+    ,["Range estimate 65% of 65km", near(estimateRangeKm(65), 42.25, 0.01)]
   ];
   return { total: tests.length, failures: tests.filter(([, pass]) => !pass).map(([name]) => name) };
 }
@@ -918,6 +1039,7 @@ function init() {
   setupTabs();
   loadDashboard();
   setupInputs();
+  setupVoltageHistory();
   renderAccessories();
   wiringDiagram.setup();
   diagnosticWizard.setup();
@@ -926,7 +1048,7 @@ function init() {
   updateBatteryCalculator();
   updateUpgradeAdvisor();
   registerServiceWorker();
-  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, batteryHealthCalculator, diagnosticRules, runInternalTests };
+  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, estimateRangeKm, addVoltageRecord, readVoltageHistory, batteryHealthCalculator, diagnosticRules, runInternalTests };
 }
 
 document.addEventListener("DOMContentLoaded", init);

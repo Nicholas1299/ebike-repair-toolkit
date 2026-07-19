@@ -151,6 +151,14 @@ test("upgrade advisor calculates 80W low load", () => {
 test("battery health default Wh", () => near(48 * 19.2, 921.6, 0.01));
 test("battery health SOC interpolation", () => near(context.interpolateSoc(50.25), 67.5, 0.01));
 test("full-charge prediction returns finite time", () => context.window.ebikeToolkit.estimateFullChargeTime(50, 3, 54.1, 88).hours > 2);
+test("dashboard range estimate is exposed", () => near(context.window.ebikeToolkit.estimateRangeKm(65), 42.25, 0.01));
+test("voltage history records charging status and renders chart", () => {
+  elementsById.dashVoltage.value = "50.2";
+  elementsById.startChargingBtn.click();
+  elementsById.recordVoltageBtn.click();
+  const records = JSON.parse(local["ebikeRepairToolkit.voltageHistory.v01"]);
+  return records.length === 1 && records[0].status === "Charging" && elementsById.voltageHistoryChart.innerHTML.includes("Voltage trend");
+});
 test("diagnosis stop warning", () => context.window.ebikeToolkit.diagnosticRules.evaluate("dead", { severe: "Smoke" }).stop === "STOP USING THE BIKE");
 test("converter failure diagnosis", () => context.window.ebikeToolkit.diagnosticRules.evaluate("accessories", { converterInput: "Yes", converterOutput: "0" }).causes[0].name === "DC-DC converter failure");
 test("all navigation tabs activate their panel", () => {
@@ -185,7 +193,7 @@ test("JSON export function does not throw", () => {
 });
 test("responsive CSS rules exist", () => {
   const css = fs.readFileSync("style.css", "utf8");
-  return css.includes("@media (max-width: 980px)") && css.includes("@media (max-width: 560px)") && css.includes("overflow-x: auto") && css.includes(".hero-dashboard");
+  return css.includes("@media (max-width: 980px)") && css.includes("@media (max-width: 560px)") && css.includes("overflow-x: auto") && css.includes(".home-app") && css.includes("#voltageHistoryChart");
 });
 test("PWA files exist", () => fs.existsSync("manifest.webmanifest") && fs.existsSync("sw.js") && fs.existsSync("icon.svg"));
 

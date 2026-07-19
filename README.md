@@ -12,10 +12,12 @@ The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no back
 
 ## Current Features
 
-- Modern dark technician dashboard with large battery state and charging prediction cards.
+- Modern dark EV battery-app dashboard with large voltage, central battery gauge, charging status, riding range, full-charge time, full-charge clock estimate, battery health, and quick action buttons.
 - Battery full-charge time prediction using current voltage, target full voltage, charger current, and charge efficiency.
-- Dashboard with editable ebike model, battery specification, controller specification, current voltage, battery estimate, remaining Wh, and today's note.
-- Battery Calculator for energy, remaining percentage estimate, accessory energy use, accessory battery impact, and approximate charging time.
+- Voltage History chart using plain SVG, with date/time, voltage, estimated percentage, and charging/resting status.
+- Simple voltage record form with localStorage persistence.
+- Charge Predictor page with editable ebike model, battery specification, controller specification, charger settings, remaining Wh, energy-to-full, and today's note.
+- Battery Calculator inside the Charge Predictor page for energy, remaining percentage estimate, accessory energy use, accessory battery impact, and approximate charging time.
 - Upgrade Advisor for planned 12V accessories, converter load, input current, fuse, connector, wire, and safety status.
 - MC Pro Wiring interactive inline-SVG diagram for the JIMOVE MC Pro 3.0 accessory installation.
 - Fault Diagnosis guided rule-based wizard with saved diagnostic reports, JSON export, delete, and print.
@@ -96,17 +98,18 @@ A true battery capacity test requires controlled charge/discharge equipment. The
 
 ## localStorage and Data Export
 
-The app stores editable dashboard values, saved diagnostic reports, and battery-health history in browser localStorage on the same device and browser.
+The app stores editable dashboard values, charging status, voltage-history records, saved diagnostic reports, and battery-health history in browser localStorage on the same device and browser.
 
-Diagnostic reports and health records can be exported as JSON from inside the app. JSON export is useful before clearing browser data or moving records to another device.
+Diagnostic reports and health records can be exported as JSON from inside the app. Voltage history is kept locally for the Home chart. JSON export is useful before clearing browser data or moving records to another device.
 
 ## Testing Instructions
 
 Run the app locally and test:
 
 - Every navigation tab.
-- Dashboard editing and reload persistence.
-- Battery full-charge time prediction.
+- Home dashboard voltage input, Start Charging, Record Voltage, large gauge, riding range, charge time, full-charge clock time, and battery-health summary.
+- Voltage History chart and Add Voltage Record form.
+- Charge Predictor settings and full-charge time prediction.
 - Battery calculations.
 - Upgrade Advisor checkboxes and editable watt values.
 - Wiring diagram component taps and display filter buttons.

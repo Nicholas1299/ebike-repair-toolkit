@@ -20,48 +20,86 @@
 
     <main>
       <section class="tab-panel active" id="dashboardPanel" aria-labelledby="dashboardTab">
-        <div class="hero-dashboard">
-          <article class="card battery-hero">
-            <div class="hero-copy">
-              <p class="eyebrow">Live battery estimate</p>
-              <h2>JIMOVE MC Pro 3.0</h2>
-              <p>48V 19.2Ah pack, Lishui 48V controller, owner-level maintenance checks.</p>
+        <div class="home-app">
+          <article class="card ev-battery-card">
+            <div class="home-status-row">
+              <span class="status-chip" id="chargingStatusPill">[RESTING] Battery estimate</span>
+              <span class="mini-model">JIMOVE MC Pro 3.0</span>
             </div>
-            <div class="soc-ring" aria-label="Estimated battery state">
+
+            <div class="voltage-display">
+              <span>Current battery voltage</span>
+              <strong id="dashVoltageReadout">50.0V</strong>
+            </div>
+
+            <div class="soc-ring soc-ring-large" aria-label="Estimated battery state">
               <div>
                 <span id="dashPercent">--</span>
-                <small>estimated charge</small>
+                <small>estimated</small>
               </div>
             </div>
+
+            <label class="voltage-quick-input">Voltage
+              <div class="input-row"><input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Current battery voltage"><span>V</span></div>
+            </label>
           </article>
 
-          <article class="card charge-card">
-            <p class="eyebrow">Full-charge prediction</p>
-            <div class="charge-time" id="dashChargeTime">--</div>
-            <div class="metric"><span>Estimated full time</span><strong id="dashFullAt">--</strong></div>
-            <div class="metric"><span>Remaining energy</span><strong id="dashWh">--</strong></div>
-            <div class="metric"><span>Energy to full</span><strong id="dashWhToFull">--</strong></div>
-            <p class="notice">Estimate only. Charging slows near full and varies by charger, BMS, battery age and temperature.</p>
+          <article class="card ev-summary-card">
+            <div class="summary-grid">
+              <div class="summary-tile"><span>Estimated riding range</span><strong id="dashRangeEstimate">-- km</strong></div>
+              <div class="summary-tile"><span>Estimated charging time</span><strong id="dashChargeTime">--</strong></div>
+              <div class="summary-tile"><span>Estimated full-charge clock time</span><strong id="dashFullAt">--</strong></div>
+              <div class="summary-tile"><span>Battery health</span><strong id="dashBatteryHealthSummary">--</strong></div>
+            </div>
+            <div class="home-actions">
+              <button class="action-btn primary" id="startChargingBtn" type="button">Start Charging</button>
+              <button class="action-btn secondary" id="recordVoltageBtn" type="button">Record Voltage</button>
+            </div>
           </article>
         </div>
 
-        <div class="quick-status-grid">
-          <article class="status-tile"><span>Pack</span><strong>48V 19.2Ah</strong></article>
-          <article class="status-tile"><span>Full ref</span><strong>54.1V</strong></article>
-          <article class="status-tile"><span>Low ref</span><strong>40.0V</strong></article>
-          <article class="status-tile"><span>Charger</span><strong id="dashChargerSummary">3.0A</strong></article>
-        </div>
+        <article class="card voltage-history-card">
+          <div class="card-header-inline">
+            <div>
+              <h3>Voltage History</h3>
+              <p>Date, time, voltage, estimated percentage, and charging/resting status.</p>
+            </div>
+          </div>
+          <div class="chart-shell">
+            <svg id="voltageHistoryChart" viewBox="0 0 680 240" role="img" aria-label="Voltage history chart"></svg>
+          </div>
+          <div class="compact-form">
+            <label>Voltage record <div class="input-row"><input id="voltageRecordVoltage" type="number" inputmode="decimal" step="0.1" min="0" aria-label="Voltage record value"><span>V</span></div></label>
+            <label>Status
+              <select id="voltageRecordStatus" aria-label="Voltage record status">
+                <option value="Resting">Resting</option>
+                <option value="Charging">Charging</option>
+              </select>
+            </label>
+            <button class="action-btn" id="addVoltageRecord" type="button">Add Voltage Record</button>
+          </div>
+          <div id="voltageHistoryList" class="history-list compact-history" aria-live="polite"></div>
+        </article>
+      </section>
 
-        <div class="grid dashboard-grid">
+      <section class="tab-panel" id="batteryPanel" aria-labelledby="batteryTab">
+        <div class="section-header">
+          <h2>Charge Predictor</h2>
+          <p>Detailed battery, charger, and technical settings for the dashboard estimates.</p>
+        </div>
+        <div class="grid two">
           <article class="card">
-            <h3>Battery and Charging</h3>
+            <h3>Full-Charge Predictor</h3>
             <div class="field-grid">
-              <label>Current resting voltage <div class="input-row"><input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
               <label>Charger current <div class="input-row"><input id="dashChargerCurrent" type="number" inputmode="decimal" step="0.1" min="0.1"><span>A</span></div></label>
               <label>Target full voltage <div class="input-row"><input id="dashTargetVoltage" type="number" inputmode="decimal" step="0.1" min="40" max="60"><span>V</span></div></label>
               <label>Charge efficiency <div class="input-row"><input id="dashChargeEfficiency" type="number" inputmode="decimal" step="1" min="50" max="100"><span>%</span></div></label>
             </div>
+            <div class="metric"><span>Charger profile</span><strong id="dashChargerSummary">3.0A</strong></div>
+            <div class="metric"><span>Estimated remaining energy</span><strong id="dashWh">--</strong></div>
+            <div class="metric"><span>Energy to full</span><strong id="dashWhToFull">--</strong></div>
             <div id="dashChargeValidation" class="validation-message" aria-live="polite"></div>
+            <p class="notice">Estimate only. Charging slows near full and varies by charger, BMS, battery age and temperature.</p>
           </article>
 
           <article class="card">
@@ -71,25 +109,12 @@
             <label>Controller specification <input id="dashControllerSpec" type="text" autocomplete="off"></label>
           </article>
 
-          <article class="card maintenance-card">
-            <h3>Maintenance Status</h3>
-            <div class="status-banner low" id="dashMaintenanceStatus">[SAFE] Ready for routine checks</div>
-            <ul class="clean-list">
-              <li>Verify battery voltage before diagnosing controller faults.</li>
-              <li>Stop charging if the pack becomes hot, swollen, smoky, or smells chemical.</li>
-              <li>Use the wiring and diagnosis tabs before accessory changes.</li>
-            </ul>
-          </article>
-
           <article class="card note-card">
             <h3>Today's Note</h3>
             <textarea id="dashNote" rows="7" placeholder="Add inspection notes, symptoms, parts to check, or wiring reminders."></textarea>
           </article>
         </div>
-      </section>
-
-      <section class="tab-panel" id="batteryPanel" aria-labelledby="batteryTab">
-        <div class="section-header">
+        <div class="section-header sub-section">
           <h2>Battery Calculator</h2>
           <p>Clearly labelled estimates for battery energy, accessory use, and charging time.</p>
         </div>
@@ -336,7 +361,7 @@
 
     <nav class="bottom-nav" aria-label="Main sections">
       <button class="nav-btn active" id="dashboardTab" type="button" data-tab="dashboardPanel">Dashboard</button>
-      <button class="nav-btn" id="batteryTab" type="button" data-tab="batteryPanel">Battery Calculator</button>
+      <button class="nav-btn" id="batteryTab" type="button" data-tab="batteryPanel">Charge Predictor</button>
       <button class="nav-btn" id="upgradeTab" type="button" data-tab="upgradePanel">Upgrade Advisor</button>
       <button class="nav-btn" id="wiringTab" type="button" data-tab="wiringPanel">MC Pro Wiring</button>
       <button class="nav-btn" id="diagnosisTab" type="button" data-tab="diagnosisPanel">Fault Diagnosis</button>
