@@ -1,18 +1,26 @@
 # Ebike Repair Toolkit
 
-Version 0.1 of a single-page technician dashboard for ebike owners and technicians using iPad, iPhone, and Windows.
+Version 0.2 of a static single-page technician toolkit for ebike owners and technicians using iPhone, iPad, Android, Windows, and GitHub Pages.
 
-The app is built with plain HTML, CSS, and vanilla JavaScript. It has no backend, no framework, and no API key. Dashboard values are saved in the browser using localStorage.
+Public website:
 
-## Sections
+```text
+https://nicholas1299.github.io/ebike-repair-toolkit/
+```
 
-- Dashboard: ebike model, battery specification, controller specification, current voltage, estimated battery percentage, estimated remaining Wh, and today's note.
-- Battery Calculator: battery energy, voltage-based remaining estimate, accessory energy use, accessory battery impact, and approximate charge time.
-- Upgrade Advisor: selectable electrical accessories with editable watt values, 12V and 48V current estimates, converter/fuse/connector/wire guidance, impact level, and safety warnings.
+The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no backend, no framework, no paid service, and no API key.
 
-Voltage-based battery percentage is shown as an estimate only. It is not an exact battery state of charge.
+## Version 0.2 Features
 
-## Run locally
+- Dashboard with editable ebike model, battery specification, controller specification, current voltage, battery estimate, remaining Wh, and today's note.
+- Battery Calculator for energy, remaining percentage estimate, accessory energy use, accessory battery impact, and approximate charging time.
+- Upgrade Advisor for planned 12V accessories, converter load, input current, fuse, connector, wire, and safety status.
+- MC Pro Wiring interactive inline-SVG diagram for the JIMOVE MC Pro 3.0 accessory installation.
+- Fault Diagnosis guided rule-based wizard with saved diagnostic reports, JSON export, delete, and print.
+- Battery Health calculator using a 48V / 13-series lithium-ion voltage curve, age, cycles, range retention, voltage sag, temperature, and physical condition.
+- Battery Health history with latest-vs-previous comparison, delete, JSON export, and print.
+
+## Run Locally
 
 From this folder, run:
 
@@ -31,5 +39,86 @@ On Windows, if `python3` is not available but Python is installed, this usually 
 ```bash
 python -m http.server 8765
 ```
-`
-~
+
+## Deploy Through GitHub Pages
+
+This project is compatible with GitHub Pages because it is a static frontend.
+
+1. Commit changes.
+2. Push to GitHub.
+3. In the GitHub repository, open Settings > Pages.
+4. Set the source to the main branch root folder, or use the existing Pages configuration.
+5. Open the public Pages URL after the build completes.
+
+## MC Pro 3.0 Known Specifications
+
+- Battery nominal voltage: 48V
+- Battery capacity: 19.2Ah
+- Fully charged voltage: approximately 54.1V
+- Low-voltage reference: approximately 40V
+- Controller: Lishui EPAC Drive System
+- Controller rated voltage: 48V
+- Controller rated current: 5A
+- Controller maximum current: 13A
+- Controller low-voltage cutoff: 40V
+- Accessory converter: 48V to 12V DC-DC converter
+- Converter maximum output: 12V 10A
+- Accessory branch fuse: 5A inline fuse close to the battery
+- Converter connector: XT30
+- Main drive connector: original connector or correctly rated XT60
+
+## Wiring Diagram Limitations
+
+The MC Pro Wiring diagram is based on known MC Pro 3.0 system information and the owner's accessory installation. Original wire colours and connector pinouts must be physically verified with a multimeter before connection.
+
+The diagram does not claim that factory wire colours or pinouts are confirmed. It does not show or recommend speed unlock, limiter bypass, controller-current modification, or tapping display, throttle, Hall sensor, brake sensor, or motor phase wires for accessory power.
+
+## Battery Calculator Limitations
+
+Voltage-based battery percentage is an estimate only. Voltage varies with load, temperature, battery chemistry, battery age, and BMS design. Resting voltage is more useful than voltage measured during acceleration.
+
+A true battery capacity test requires controlled charge/discharge equipment. The Battery Health section provides an owner-level estimate only.
+
+## Safety Warnings
+
+- Disconnect the battery before wiring.
+- Fuse the positive converter branch close to the battery.
+- Do not charge or use a swollen, damaged, smoking, very hot, chemically smelling, or visibly damaged lithium battery.
+- Do not puncture or open a lithium battery.
+- Repeated fuse failure is a high-risk electrical warning.
+- Follow local emergency procedures if there is fire or smoke.
+- Keep ebike electrical work compliant with local Singapore LTA rules and road safety requirements.
+
+## localStorage and Data Export
+
+The app stores editable dashboard values, saved diagnostic reports, and battery-health history in browser localStorage on the same device and browser.
+
+Diagnostic reports and health records can be exported as JSON from inside the app. JSON export is useful before clearing browser data or moving records to another device.
+
+## Testing Instructions
+
+Run the app locally and test:
+
+- Every navigation tab.
+- Dashboard editing and reload persistence.
+- Battery calculations.
+- Upgrade Advisor checkboxes and editable watt values.
+- Wiring diagram component taps and display filter buttons.
+- Multiple Fault Diagnosis paths, including stop-use warnings.
+- Diagnostic report save, delete, JSON export, and print.
+- Battery Health inputs, validation, save, compare, delete, JSON export, and print.
+- Mobile widths: 320px, 375px, 768px, and desktop.
+
+The JavaScript exposes a small browser-side test helper:
+
+```js
+window.ebikeToolkit.runInternalTests()
+```
+
+It checks battery calculations, interpolation, validation, and core diagnostic rules.
+
+From the project folder, the no-dependency Node test harness can also be run with:
+
+```bash
+node tests.js
+```

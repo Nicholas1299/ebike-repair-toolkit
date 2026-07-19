@@ -10,7 +10,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div>
-        <p class="eyebrow">Technician dashboard</p>
+        <p class="eyebrow">Technician dashboard v0.2</p>
         <h1>Ebike Repair Toolkit</h1>
       </div>
       <div class="status-pill" id="storageStatus">Saved locally</div>
@@ -22,48 +22,22 @@
           <h2>Dashboard</h2>
           <p>Working estimates for owner checks and technician notes.</p>
         </div>
-
         <div class="grid two">
           <article class="card">
             <h3>Ebike Details</h3>
-            <label>
-              Ebike model
-              <input id="dashModel" type="text" autocomplete="off">
-            </label>
-            <label>
-              Battery specification
-              <input id="dashBatterySpec" type="text" autocomplete="off">
-            </label>
-            <label>
-              Controller specification
-              <input id="dashControllerSpec" type="text" autocomplete="off">
-            </label>
-            <label>
-              Current voltage input
-              <div class="input-row">
-                <input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0">
-                <span>V</span>
-              </div>
-            </label>
+            <label>Ebike model <input id="dashModel" type="text" autocomplete="off"></label>
+            <label>Battery specification <input id="dashBatterySpec" type="text" autocomplete="off"></label>
+            <label>Controller specification <input id="dashControllerSpec" type="text" autocomplete="off"></label>
+            <label>Current voltage input <div class="input-row"><input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
           </article>
-
           <article class="card result-card">
             <h3>Battery Estimate</h3>
-            <div class="metric">
-              <span>Estimated battery percentage</span>
-              <strong id="dashPercent">--</strong>
-            </div>
-            <div class="meter" aria-hidden="true">
-              <div id="dashMeter"></div>
-            </div>
-            <div class="metric">
-              <span>Estimated remaining Wh</span>
-              <strong id="dashWh">--</strong>
-            </div>
+            <div class="metric"><span>Estimated battery percentage</span><strong id="dashPercent">--</strong></div>
+            <div class="meter" aria-hidden="true"><div id="dashMeter"></div></div>
+            <div class="metric"><span>Estimated remaining Wh</span><strong id="dashWh">--</strong></div>
             <p class="notice">Voltage-based battery percentage is an estimate only, not an exact state of charge.</p>
           </article>
         </div>
-
         <article class="card note-card">
           <h3>Today's Note</h3>
           <textarea id="dashNote" rows="5" placeholder="Add inspection notes, symptoms, parts to check, or wiring reminders."></textarea>
@@ -75,46 +49,21 @@
           <h2>Battery Calculator</h2>
           <p>Clearly labelled estimates for battery energy, accessory use, and charging time.</p>
         </div>
-
         <div class="grid two">
           <article class="card">
             <h3>Battery Inputs</h3>
             <div class="field-grid">
-              <label>
-                Battery nominal voltage
-                <div class="input-row"><input id="batteryNominal" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
-              </label>
-              <label>
-                Full reference voltage
-                <div class="input-row"><input id="batteryFull" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
-              </label>
-              <label>
-                Low reference voltage
-                <div class="input-row"><input id="batteryLow" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
-              </label>
-              <label>
-                Current battery voltage
-                <div class="input-row"><input id="batteryCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div>
-              </label>
-              <label>
-                Battery capacity
-                <div class="input-row"><input id="batteryAh" type="number" inputmode="decimal" step="0.1" min="0"><span>Ah</span></div>
-              </label>
-              <label>
-                Charger current
-                <div class="input-row"><input id="chargerCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>A</span></div>
-              </label>
-              <label>
-                Accessory load
-                <div class="input-row"><input id="accessoryLoad" type="number" inputmode="decimal" step="1" min="0"><span>W</span></div>
-              </label>
-              <label>
-                Expected usage time
-                <div class="input-row"><input id="usageHours" type="number" inputmode="decimal" step="0.25" min="0"><span>h</span></div>
-              </label>
+              <label>Battery nominal voltage <div class="input-row"><input id="batteryNominal" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
+              <label>Full reference voltage <div class="input-row"><input id="batteryFull" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
+              <label>Low reference voltage <div class="input-row"><input id="batteryLow" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
+              <label>Current battery voltage <div class="input-row"><input id="batteryCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
+              <label>Battery capacity <div class="input-row"><input id="batteryAh" type="number" inputmode="decimal" step="0.1" min="0"><span>Ah</span></div></label>
+              <label>Charger current <div class="input-row"><input id="chargerCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>A</span></div></label>
+              <label>Accessory load <div class="input-row"><input id="accessoryLoad" type="number" inputmode="decimal" step="1" min="0"><span>W</span></div></label>
+              <label>Expected usage time <div class="input-row"><input id="usageHours" type="number" inputmode="decimal" step="0.25" min="0"><span>h</span></div></label>
             </div>
+            <div id="batteryValidation" class="validation-message" aria-live="polite"></div>
           </article>
-
           <article class="card result-card">
             <h3>Calculated Estimates</h3>
             <div class="metric"><span>Total battery energy</span><strong id="totalWh">--</strong></div>
@@ -133,13 +82,11 @@
           <h2>Upgrade Advisor</h2>
           <p>Select planned accessories to estimate 12V converter load and wiring needs.</p>
         </div>
-
         <div class="grid upgrade-grid">
           <article class="card accessory-card">
             <h3>Electrical Accessories</h3>
             <div id="accessoryList" class="accessory-list"></div>
           </article>
-
           <article class="card result-card sticky-results">
             <h3>Load Results</h3>
             <div class="metric"><span>Total accessory load</span><strong id="upgradeLoad">0 W</strong></div>
@@ -147,18 +94,16 @@
             <div class="metric"><span>48V battery-side current at 90%</span><strong id="inputCurrent">0 A</strong></div>
             <div class="metric"><span>Energy consumed over 1 hour</span><strong id="hourEnergy">0 Wh</strong></div>
             <div class="metric"><span>48V 19.2Ah battery used per hour</span><strong id="hourPercent">0%</strong></div>
-
             <div class="recommendation" id="recommendationBox">
-              <div class="status-banner low" id="safetyStatus">LOW LOAD</div>
+              <div class="status-banner low" id="safetyStatus">[SAFE] LOW LOAD</div>
               <div class="metric"><span>Recommended converter</span><strong id="recConverter">48V to 12V 10A</strong></div>
               <div class="metric"><span>Recommended fuse</span><strong id="recFuse">5A</strong></div>
               <div class="metric"><span>Recommended connector</span><strong id="recConnector">XT30</strong></div>
-              <div class="metric"><span>Recommended wire size</span><strong id="recWire">1.0-1.5 mm²</strong></div>
+              <div class="metric"><span>Recommended wire size</span><strong id="recWire">1.0-1.5 mm2</strong></div>
               <div class="metric"><span>Battery impact level</span><strong id="impactLevel">Low</strong></div>
             </div>
           </article>
         </div>
-
         <article class="card warning-card">
           <h3>Safety Notes</h3>
           <ul>
@@ -172,12 +117,186 @@
           </ul>
         </article>
       </section>
+
+      <section class="tab-panel" id="wiringPanel" aria-labelledby="wiringTab">
+        <div class="section-header">
+          <h2>MC Pro Wiring</h2>
+          <p>Interactive JIMOVE MC Pro 3.0 wiring diagram. Factory wire colours and connector pinouts must be verified physically.</p>
+        </div>
+        <div class="toolbar" aria-label="Diagram controls">
+          <button type="button" class="action-btn" id="showPowerFlow">Show power flow</button>
+          <button type="button" class="action-btn" id="show48vCircuit">Show 48V circuit</button>
+          <button type="button" class="action-btn" id="show12vCircuit">Show 12V circuit</button>
+          <button type="button" class="action-btn" id="showSignalWires">Show signal wires</button>
+          <button type="button" class="action-btn secondary" id="resetDiagram">Reset diagram</button>
+        </div>
+        <div class="grid wiring-grid">
+          <article class="card diagram-card">
+            <div class="diagram-scroll" aria-label="Scrollable MC Pro wiring diagram">
+              <svg id="wiringSvg" viewBox="0 0 1180 720" role="img" aria-labelledby="wiringTitle wiringDesc">
+                <title id="wiringTitle">JIMOVE MC Pro 3.0 wiring diagram</title>
+                <desc id="wiringDesc">Interactive diagram separating 48V drive wiring, protected accessory converter branch, 12V accessory distribution, and signal connections.</desc>
+                <defs>
+                  <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#ef4444"></path></marker>
+                  <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#f59e0b"></path></marker>
+                  <marker id="arrowDark" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#111827"></path></marker>
+                  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#60a5fa"></path></marker>
+                  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#22c55e"></path></marker>
+                </defs>
+                <rect x="20" y="24" width="520" height="620" rx="14" class="zone zone-48"></rect>
+                <rect x="590" y="24" width="560" height="620" rx="14" class="zone zone-12"></rect>
+                <text x="40" y="58" class="zone-title">48V drive and converter input</text>
+                <text x="612" y="58" class="zone-title">Protected 12V accessory output</text>
+                <g class="wire wire-positive circuit-48 power-flow"><path d="M190 165 H340" marker-end="url(#arrowRed)"></path><text x="210" y="150">48V positive via original connector or rated XT60</text></g>
+                <g class="wire wire-negative circuit-48 power-flow"><path d="M190 222 H340" marker-end="url(#arrowDark)"></path><text x="220" y="245">48V negative return</text></g>
+                <g class="wire wire-motor circuit-48 power-flow"><path d="M480 192 H610 V152 H735" marker-end="url(#arrowGreen)"></path><text x="520" y="176">Motor phase/Hall harness - do not tap</text></g>
+                <g class="wire wire-signal signal-wire"><path d="M480 255 H735" marker-end="url(#arrowBlue)"></path><text x="538" y="240">Display signal harness - do not power accessories</text></g>
+                <g class="wire wire-signal signal-wire"><path d="M480 315 H735" marker-end="url(#arrowBlue)"></path><text x="538" y="300">Brake cutoff signal - do not tap</text></g>
+                <g class="wire wire-signal signal-wire"><path d="M480 375 H735" marker-end="url(#arrowBlue)"></path><text x="520" y="360">Throttle/PAS signal - do not tap</text></g>
+                <g class="wire wire-positive circuit-48 circuit-12 power-flow"><path d="M190 165 V475 H285" marker-end="url(#arrowRed)"></path><text x="55" y="466">Accessory branch from battery positive</text></g>
+                <g class="wire wire-positive circuit-48 circuit-12 power-flow"><path d="M365 475 H475" marker-end="url(#arrowRed)"></path><text x="382" y="460">Protected 48V+</text></g>
+                <g class="wire wire-negative circuit-48 circuit-12 power-flow"><path d="M190 222 V535 H475" marker-end="url(#arrowDark)"></path><text x="240" y="558">Battery negative to converter input -</text></g>
+                <g class="wire wire-positive circuit-12 power-flow"><path d="M630 475 H805" marker-end="url(#arrowOrange)"></path><text x="656" y="458">12V-13.8V positive</text></g>
+                <g class="wire wire-negative circuit-12 power-flow"><path d="M630 535 H805" marker-end="url(#arrowDark)"></path><text x="656" y="558">12V negative return</text></g>
+                <g class="wire wire-positive circuit-12 power-flow"><path d="M920 430 V334 H1018" marker-end="url(#arrowOrange)"></path></g>
+                <g class="wire wire-positive circuit-12 power-flow"><path d="M920 430 H1018" marker-end="url(#arrowOrange)"></path></g>
+                <g class="wire wire-positive circuit-12 power-flow"><path d="M920 430 V522 H1018" marker-end="url(#arrowOrange)"></path></g>
+                <g class="wire wire-positive circuit-12 power-flow"><path d="M920 430 V610 H1018" marker-end="url(#arrowOrange)"></path></g>
+                <g class="component" tabindex="0" role="button" data-component="battery" transform="translate(60 120)"><rect width="130" height="130" rx="10"></rect><text x="65" y="42">48V Battery</text><text x="65" y="70">19.2Ah</text><text x="65" y="98">54.1V full</text></g>
+                <g class="component" tabindex="0" role="button" data-component="mainConnector" transform="translate(340 132)"><rect width="140" height="116" rx="10"></rect><text x="70" y="42">Main Connector</text><text x="70" y="68">Original or XT60</text></g>
+                <g class="component" tabindex="0" role="button" data-component="controller" transform="translate(340 270)"><rect width="140" height="130" rx="10"></rect><text x="70" y="38">Controller</text><text x="70" y="66">Lishui EPAC</text><text x="70" y="94">48V 5A/13A</text></g>
+                <g class="component" tabindex="0" role="button" data-component="motor" transform="translate(735 108)"><rect width="160" height="90" rx="10"></rect><text x="80" y="38">Motor</text><text x="80" y="64">Drive output</text></g>
+                <g class="component" tabindex="0" role="button" data-component="display" transform="translate(735 218)"><rect width="160" height="72" rx="10"></rect><text x="80" y="34">Display</text><text x="80" y="56">Signal only</text></g>
+                <g class="component" tabindex="0" role="button" data-component="brake" transform="translate(735 300)"><rect width="160" height="72" rx="10"></rect><text x="80" y="34">Brake Sensor</text><text x="80" y="56">Cutoff signal</text></g>
+                <g class="component" tabindex="0" role="button" data-component="pas" transform="translate(735 382)"><rect width="160" height="72" rx="10"></rect><text x="80" y="34">Throttle/PAS</text><text x="80" y="56">Signal only</text></g>
+                <g class="component" tabindex="0" role="button" data-component="fuse" transform="translate(285 435)"><rect width="80" height="80" rx="10"></rect><text x="40" y="34">5A Fuse</text><text x="40" y="58">near battery</text></g>
+                <g class="component" tabindex="0" role="button" data-component="xt30" transform="translate(405 590)"><rect width="100" height="62" rx="10"></rect><text x="50" y="38">XT30</text></g>
+                <g class="component" tabindex="0" role="button" data-component="converter" transform="translate(475 438)"><rect width="155" height="120" rx="10"></rect><text x="78" y="40">DC-DC</text><text x="78" y="68">48V to 12V</text><text x="78" y="94">10A max</text></g>
+                <g class="component" tabindex="0" role="button" data-component="distPositive" transform="translate(805 395)"><rect width="115" height="72" rx="10"></rect><text x="58" y="32">12V +</text><text x="58" y="54">distribution</text></g>
+                <g class="component" tabindex="0" role="button" data-component="distNegative" transform="translate(805 500)"><rect width="115" height="72" rx="10"></rect><text x="58" y="32">12V -</text><text x="58" y="54">return</text></g>
+                <g class="component" tabindex="0" role="button" data-component="carplay" transform="translate(1018 294)"><rect width="120" height="68" rx="10"></rect><text x="60" y="39">CarPlay 10W</text></g>
+                <g class="component" tabindex="0" role="button" data-component="led" transform="translate(1018 392)"><rect width="120" height="68" rx="10"></rect><text x="60" y="39">LED Aux 20W</text></g>
+                <g class="component" tabindex="0" role="button" data-component="fan" transform="translate(1018 490)"><rect width="120" height="68" rx="10"></rect><text x="60" y="39">Fan 2W</text></g>
+                <g class="component" tabindex="0" role="button" data-component="usb" transform="translate(1018 580)"><rect width="120" height="68" rx="10"></rect><text x="60" y="39">USB optional</text></g>
+              </svg>
+            </div>
+          </article>
+          <aside class="card info-card" id="componentInfo" aria-live="polite">
+            <h3>Select a component</h3>
+            <p>Tap any diagram block to see voltage, connector, fuse, faults, safety notes, and basic multimeter tests.</p>
+          </aside>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <h3>Legend</h3>
+            <div class="legend"><span class="legend-line red"></span>Red: positive</div>
+            <div class="legend"><span class="legend-line dark"></span>Black/dark grey: negative</div>
+            <div class="legend"><span class="legend-line orange"></span>Orange: switched or protected 12V positive</div>
+            <div class="legend"><span class="legend-line blue"></span>Blue: low-voltage signal connection</div>
+            <div class="legend"><span class="legend-line green"></span>Green: motor/control connection</div>
+          </article>
+          <article class="card">
+            <h3>My Installation</h3>
+            <ul class="clean-list">
+              <li>Battery: 48V 19.2Ah</li>
+              <li>Converter: 48V to 12V 10A</li>
+              <li>Accessory branch fuse: 5A</li>
+              <li>Converter connector: XT30</li>
+              <li>Main drive connector: original connector or correctly rated XT60</li>
+              <li>Expected converter output: approximately 12V-13.8V depending on converter design</li>
+            </ul>
+          </article>
+        </div>
+        <article class="card critical-card">
+          <h3>[CRITICAL] Verification warning</h3>
+          <p>This diagram is based on known MC Pro 3.0 system information and the owner's accessory installation. Original wire colours and connector pinouts must be physically verified with a multimeter before connection.</p>
+          <p>Do not assume factory wire colours or pinouts are confirmed. Do not connect accessories to display, throttle, Hall sensor, brake sensor, or motor phase wires.</p>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="diagnosisPanel" aria-labelledby="diagnosisTab">
+        <div class="section-header">
+          <h2>Fault Diagnosis</h2>
+          <p>Rule-based guided checks. This is not AI diagnosis and does not bypass safety inspection.</p>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <h3 id="diagnosisTitle">Choose a symptom</h3>
+            <div id="diagnosisProgress" class="progress-text">Start</div>
+            <div id="diagnosisBody" class="diagnosis-body"></div>
+            <div class="toolbar">
+              <button type="button" class="action-btn secondary" id="diagnosisPrev">Previous</button>
+              <button type="button" class="action-btn secondary" id="diagnosisRestart">Restart Diagnosis</button>
+            </div>
+          </article>
+          <article class="card result-card">
+            <h3>Diagnosis Result</h3>
+            <div id="diagnosisResult">Select a symptom to begin.</div>
+          </article>
+        </div>
+        <article class="card note-card">
+          <div class="card-title-row">
+            <h3>Saved Diagnostic Reports</h3>
+            <div class="toolbar compact">
+              <button type="button" class="action-btn secondary" id="exportDiagReports">Export JSON</button>
+              <button type="button" class="action-btn secondary" id="printDiagReport">Print report</button>
+            </div>
+          </div>
+          <div id="diagnosticReports" class="history-list"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="healthPanel" aria-labelledby="healthTab">
+        <div class="section-header">
+          <h2>Battery Health</h2>
+          <p>Owner-level lithium battery health estimate using resting voltage, range, sag, age, and condition.</p>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <h3>Battery Health Inputs</h3>
+            <div class="field-grid">
+              <label>Battery nominal voltage <div class="input-row"><input id="healthNominal" type="number" inputmode="decimal" step="0.1" min="0" value="48"><span>V</span></div></label>
+              <label>Current resting voltage <div class="input-row"><input id="healthRestingVoltage" type="number" inputmode="decimal" step="0.1" min="0" placeholder="e.g. 50.0"><span>V</span></div></label>
+              <label>Battery capacity <div class="input-row"><input id="healthAh" type="number" inputmode="decimal" step="0.1" min="0" value="19.2"><span>Ah</span></div></label>
+              <label>Battery age years <div class="input-row"><input id="healthAgeYears" type="number" inputmode="numeric" step="1" min="0" value="0"><span>yr</span></div></label>
+              <label>Battery age months <div class="input-row"><input id="healthAgeMonths" type="number" inputmode="numeric" step="1" min="0" max="11" value="0"><span>mo</span></div></label>
+              <label>Approx total charge cycles <div class="input-row"><input id="healthCycles" type="number" inputmode="numeric" step="1" min="0" placeholder="optional"><span>#</span></div></label>
+              <label>Full-charge measured voltage <div class="input-row"><input id="healthFullVoltage" type="number" inputmode="decimal" step="0.1" min="0" placeholder="54.1 reference"><span>V</span></div></label>
+              <label>Voltage after resting <div class="input-row"><input id="healthAfterRest" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"><span>V</span></div></label>
+              <label>Voltage under load <div class="input-row"><input id="healthLoadVoltage" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"><span>V</span></div></label>
+              <label>Typical range when new <div class="input-row"><input id="healthNewRange" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"><span>km</span></div></label>
+              <label>Current typical range <div class="input-row"><input id="healthCurrentRange" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"><span>km</span></div></label>
+              <label>Battery temperature status <select id="healthTemp"><option>Normal</option><option>Warm</option><option>Very hot</option><option>Unknown</option></select></label>
+              <label>Physical condition <select id="healthCondition"><option>Normal</option><option>Swollen</option><option>Damaged casing</option><option>Corrosion</option><option>Water exposure</option><option>Unknown</option></select></label>
+            </div>
+            <div id="healthValidation" class="validation-message" aria-live="polite"></div>
+          </article>
+          <article class="card result-card">
+            <h3>Health Results</h3>
+            <div id="healthResults"></div>
+            <div class="toolbar">
+              <button type="button" class="action-btn" id="saveHealthRecord">Save health check</button>
+              <button type="button" class="action-btn secondary" id="printHealthResult">Print result</button>
+            </div>
+          </article>
+        </div>
+        <article class="card note-card">
+          <div class="card-title-row">
+            <h3>Battery Health History</h3>
+            <button type="button" class="action-btn secondary" id="exportHealthRecords">Export JSON</button>
+          </div>
+          <div id="healthHistory" class="history-list"></div>
+        </article>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Main sections">
       <button class="nav-btn active" id="dashboardTab" type="button" data-tab="dashboardPanel">Dashboard</button>
-      <button class="nav-btn" id="batteryTab" type="button" data-tab="batteryPanel">Battery</button>
-      <button class="nav-btn" id="upgradeTab" type="button" data-tab="upgradePanel">Upgrade</button>
+      <button class="nav-btn" id="batteryTab" type="button" data-tab="batteryPanel">Battery Calculator</button>
+      <button class="nav-btn" id="upgradeTab" type="button" data-tab="upgradePanel">Upgrade Advisor</button>
+      <button class="nav-btn" id="wiringTab" type="button" data-tab="wiringPanel">MC Pro Wiring</button>
+      <button class="nav-btn" id="diagnosisTab" type="button" data-tab="diagnosisPanel">Fault Diagnosis</button>
+      <button class="nav-btn" id="healthTab" type="button" data-tab="healthPanel">Battery Health</button>
     </nav>
   </div>
 
