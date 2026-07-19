@@ -1,6 +1,6 @@
-# Ebike Repair Toolkit
+# MC Pro Ebike Repair Toolkit
 
-Version 0.2 of a static single-page technician toolkit for ebike owners and technicians using iPhone, iPad, Android, Windows, and GitHub Pages.
+Modern static dashboard for JIMOVE MC Pro 3.0 battery, charging, wiring, diagnosis, and maintenance checks. The current release redesigns the original toolkit into a cleaner mobile-first technician dashboard with battery full-charge time prediction.
 
 Public website:
 
@@ -8,10 +8,12 @@ Public website:
 https://nicholas1299.github.io/ebike-repair-toolkit/
 ```
 
-The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no backend, no framework, no paid service, and no API key.
+The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no backend, no framework, no paid service, and no API key. It includes a basic PWA manifest and service worker for installable/offline-friendly use where supported by the browser.
 
-## Version 0.2 Features
+## Current Features
 
+- Modern dark technician dashboard with large battery state and charging prediction cards.
+- Battery full-charge time prediction using current voltage, target full voltage, charger current, and charge efficiency.
 - Dashboard with editable ebike model, battery specification, controller specification, current voltage, battery estimate, remaining Wh, and today's note.
 - Battery Calculator for energy, remaining percentage estimate, accessory energy use, accessory battery impact, and approximate charging time.
 - Upgrade Advisor for planned 12V accessories, converter load, input current, fuse, connector, wire, and safety status.
@@ -19,6 +21,7 @@ The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no back
 - Fault Diagnosis guided rule-based wizard with saved diagnostic reports, JSON export, delete, and print.
 - Battery Health calculator using a 48V / 13-series lithium-ion voltage curve, age, cycles, range retention, voltage sag, temperature, and physical condition.
 - Battery Health history with latest-vs-previous comparison, delete, JSON export, and print.
+- PWA files: `manifest.webmanifest`, `sw.js`, and `icon.svg`.
 
 ## Run Locally
 
@@ -77,6 +80,8 @@ The diagram does not claim that factory wire colours or pinouts are confirmed. I
 
 Voltage-based battery percentage is an estimate only. Voltage varies with load, temperature, battery chemistry, battery age, and BMS design. Resting voltage is more useful than voltage measured during acceleration.
 
+Full-charge time prediction is also an estimate. Charging slows near full and real charge time depends on charger behaviour, BMS limits, battery temperature, cell balance, battery age, and whether the measured voltage is truly resting.
+
 A true battery capacity test requires controlled charge/discharge equipment. The Battery Health section provides an owner-level estimate only.
 
 ## Safety Warnings
@@ -101,6 +106,7 @@ Run the app locally and test:
 
 - Every navigation tab.
 - Dashboard editing and reload persistence.
+- Battery full-charge time prediction.
 - Battery calculations.
 - Upgrade Advisor checkboxes and editable watt values.
 - Wiring diagram component taps and display filter buttons.

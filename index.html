@@ -3,45 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ebike Repair Toolkit</title>
+  <meta name="theme-color" content="#0b0f14">
+  <title>MC Pro Ebike Repair Toolkit</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div>
-        <p class="eyebrow">Technician dashboard v0.2</p>
-        <h1>Ebike Repair Toolkit</h1>
+        <p class="eyebrow">JIMOVE MC Pro 3.0 maintenance dashboard</p>
+        <h1>MC Pro Ebike Repair Toolkit</h1>
       </div>
       <div class="status-pill" id="storageStatus">Saved locally</div>
     </header>
 
     <main>
       <section class="tab-panel active" id="dashboardPanel" aria-labelledby="dashboardTab">
-        <div class="section-header">
-          <h2>Dashboard</h2>
-          <p>Working estimates for owner checks and technician notes.</p>
+        <div class="hero-dashboard">
+          <article class="card battery-hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Live battery estimate</p>
+              <h2>JIMOVE MC Pro 3.0</h2>
+              <p>48V 19.2Ah pack, Lishui 48V controller, owner-level maintenance checks.</p>
+            </div>
+            <div class="soc-ring" aria-label="Estimated battery state">
+              <div>
+                <span id="dashPercent">--</span>
+                <small>estimated charge</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="card charge-card">
+            <p class="eyebrow">Full-charge prediction</p>
+            <div class="charge-time" id="dashChargeTime">--</div>
+            <div class="metric"><span>Estimated full time</span><strong id="dashFullAt">--</strong></div>
+            <div class="metric"><span>Remaining energy</span><strong id="dashWh">--</strong></div>
+            <div class="metric"><span>Energy to full</span><strong id="dashWhToFull">--</strong></div>
+            <p class="notice">Estimate only. Charging slows near full and varies by charger, BMS, battery age and temperature.</p>
+          </article>
         </div>
-        <div class="grid two">
+
+        <div class="quick-status-grid">
+          <article class="status-tile"><span>Pack</span><strong>48V 19.2Ah</strong></article>
+          <article class="status-tile"><span>Full ref</span><strong>54.1V</strong></article>
+          <article class="status-tile"><span>Low ref</span><strong>40.0V</strong></article>
+          <article class="status-tile"><span>Charger</span><strong id="dashChargerSummary">3.0A</strong></article>
+        </div>
+
+        <div class="grid dashboard-grid">
+          <article class="card">
+            <h3>Battery and Charging</h3>
+            <div class="field-grid">
+              <label>Current resting voltage <div class="input-row"><input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
+              <label>Charger current <div class="input-row"><input id="dashChargerCurrent" type="number" inputmode="decimal" step="0.1" min="0.1"><span>A</span></div></label>
+              <label>Target full voltage <div class="input-row"><input id="dashTargetVoltage" type="number" inputmode="decimal" step="0.1" min="40" max="60"><span>V</span></div></label>
+              <label>Charge efficiency <div class="input-row"><input id="dashChargeEfficiency" type="number" inputmode="decimal" step="1" min="50" max="100"><span>%</span></div></label>
+            </div>
+            <div id="dashChargeValidation" class="validation-message" aria-live="polite"></div>
+          </article>
+
           <article class="card">
             <h3>Ebike Details</h3>
             <label>Ebike model <input id="dashModel" type="text" autocomplete="off"></label>
             <label>Battery specification <input id="dashBatterySpec" type="text" autocomplete="off"></label>
             <label>Controller specification <input id="dashControllerSpec" type="text" autocomplete="off"></label>
-            <label>Current voltage input <div class="input-row"><input id="dashVoltage" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
           </article>
-          <article class="card result-card">
-            <h3>Battery Estimate</h3>
-            <div class="metric"><span>Estimated battery percentage</span><strong id="dashPercent">--</strong></div>
-            <div class="meter" aria-hidden="true"><div id="dashMeter"></div></div>
-            <div class="metric"><span>Estimated remaining Wh</span><strong id="dashWh">--</strong></div>
-            <p class="notice">Voltage-based battery percentage is an estimate only, not an exact state of charge.</p>
+
+          <article class="card maintenance-card">
+            <h3>Maintenance Status</h3>
+            <div class="status-banner low" id="dashMaintenanceStatus">[SAFE] Ready for routine checks</div>
+            <ul class="clean-list">
+              <li>Verify battery voltage before diagnosing controller faults.</li>
+              <li>Stop charging if the pack becomes hot, swollen, smoky, or smells chemical.</li>
+              <li>Use the wiring and diagnosis tabs before accessory changes.</li>
+            </ul>
+          </article>
+
+          <article class="card note-card">
+            <h3>Today's Note</h3>
+            <textarea id="dashNote" rows="7" placeholder="Add inspection notes, symptoms, parts to check, or wiring reminders."></textarea>
           </article>
         </div>
-        <article class="card note-card">
-          <h3>Today's Note</h3>
-          <textarea id="dashNote" rows="5" placeholder="Add inspection notes, symptoms, parts to check, or wiring reminders."></textarea>
-        </article>
       </section>
 
       <section class="tab-panel" id="batteryPanel" aria-labelledby="batteryTab">

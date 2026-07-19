@@ -35,6 +35,9 @@ const defaults = {
     batterySpec: "48V 19.2Ah",
     controllerSpec: "48V, rated 5A, maximum 13A",
     voltage: "50.0",
+    chargerCurrent: 3,
+    targetVoltage: 54.1,
+    chargeEfficiency: 88,
     note: ""
   },
   battery: {
@@ -245,6 +248,9 @@ function saveDashboard() {
     batterySpec: $("dashBatterySpec").value,
     controllerSpec: $("dashControllerSpec").value,
     voltage: numberValue("dashVoltage"),
+    chargerCurrent: numberValue("dashChargerCurrent"),
+    targetVoltage: numberValue("dashTargetVoltage"),
+    chargeEfficiency: numberValue("dashChargeEfficiency"),
     note: $("dashNote").value
   };
   storageManager.write(storageKeys.dashboard, data);
@@ -257,15 +263,75 @@ function loadDashboard() {
   $("dashBatterySpec").value = data.batterySpec;
   $("dashControllerSpec").value = data.controllerSpec;
   $("dashVoltage").value = Number.isFinite(Number(data.voltage)) ? Number(data.voltage).toFixed(1) : defaults.dashboard.voltage;
+  $("dashChargerCurrent").value = Number.isFinite(Number(data.chargerCurrent)) ? Number(data.chargerCurrent).toFixed(1) : defaults.dashboard.chargerCurrent;
+  $("dashTargetVoltage").value = Number.isFinite(Number(data.targetVoltage)) ? Number(data.targetVoltage).toFixed(1) : defaults.dashboard.targetVoltage;
+  $("dashChargeEfficiency").value = Number.isFinite(Number(data.chargeEfficiency)) ? Number(data.chargeEfficiency).toFixed(0) : defaults.dashboard.chargeEfficiency;
   $("dashNote").value = data.note;
 }
 
-function updateDashboard() {
-  const percent = estimatedPercent(numberValue("dashVoltage"), batteryData.lowVoltage, defaults.battery.full);
+function estimateFullChargeTime(currentVoltage, chargerCurrent, targetVoltage, efficiencyPercent) {
+  const currentSoc = interpolateSoc(currentVoltage);
+  const targetSoc = interpolateSoc(targetVoltage);
+  const efficiency = efficiencyPercent / 100;
+  const errors = [];
+  if (currentSoc == null || targetSoc == null) errors.push("Voltage must be within the supported 40V-54.1V prediction range.");
+  if (!Number.isFinite(chargerCurrent) || chargerCurrent <= 0) errors.push("Charger current must be greater than zero.");
+  if (!Number.isFinite(efficiency) || efficiency < 0.5 || efficiency > 1) errors.push("Charge efficiency must be between 50% and 100%.");
+  if (!errors.length && targetSoc <= currentSoc) errors.push("Target voltage is already reached or below current voltage.");
+  if (errors.length) return { errors };
+  const remainingAh = batteryData.capacityAh * ((targetSoc - currentSoc) / 100);
+  const bulkHours = remainingAh / (chargerCurrent * efficiency);
+  const taperHours = targetSoc >= 95 ? Math.max(0.25, bulkHours * 0.18) : 0;
+  const hours = bulkHours + taperHours;
   const totalWh = batteryData.nominalVoltage * batteryData.capacityAh;
-  $("dashPercent").textContent = `${formatNumber(percent, 0)}% estimate`;
+  return {
+    errors: [],
+    currentSoc,
+    targetSoc,
+    hours,
+    remainingWh: totalWh * (currentSoc / 100),
+    whToFull: totalWh * ((targetSoc - currentSoc) / 100)
+  };
+}
+
+function formatDuration(hours) {
+  if (!Number.isFinite(hours)) return "--";
+  const totalMinutes = Math.max(0, Math.round(hours * 60));
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function formatFullAt(hours) {
+  if (!Number.isFinite(hours)) return "--";
+  const date = new Date(Date.now() + hours * 60 * 60 * 1000);
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function updateDashboard() {
+  const voltage = numberValue("dashVoltage");
+  const percent = interpolateSoc(voltage) ?? estimatedPercent(voltage, batteryData.lowVoltage, defaults.battery.full);
+  const totalWh = batteryData.nominalVoltage * batteryData.capacityAh;
+  const charge = estimateFullChargeTime(voltage, numberValue("dashChargerCurrent"), numberValue("dashTargetVoltage"), numberValue("dashChargeEfficiency"));
+  $("dashPercent").textContent = `${formatNumber(percent, 0)}%`;
   $("dashWh").textContent = `${formatNumber(totalWh * (percent / 100), 0)} Wh`;
-  $("dashMeter").style.width = `${percent}%`;
+  $("dashWhToFull").textContent = charge.errors.length ? "Check inputs" : `${formatNumber(charge.whToFull, 0)} Wh`;
+  $("dashChargeTime").textContent = charge.errors.length ? "--" : formatDuration(charge.hours);
+  $("dashFullAt").textContent = charge.errors.length ? "--" : formatFullAt(charge.hours);
+  $("dashChargerSummary").textContent = `${formatNumber(numberValue("dashChargerCurrent"), 1)}A`;
+  $("dashChargeValidation").textContent = charge.errors.join(" ");
+  const status = $("dashMaintenanceStatus");
+  if (voltage <= 40) {
+    status.className = "status-banner high";
+    status.textContent = "[WARNING] Low-voltage reference reached";
+  } else if (charge.errors.length) {
+    status.className = "status-banner moderate";
+    status.textContent = "[CAUTION] Check charging inputs";
+  } else {
+    status.className = "status-banner low";
+    status.textContent = "[SAFE] Ready for routine checks";
+  }
+  document.documentElement.style.setProperty("--dash-soc", `${clamp(percent, 0, 100) * 3.6}deg`);
   saveDashboard();
 }
 
@@ -812,7 +878,7 @@ function setupTabs() {
 }
 
 function setupInputs() {
-  ["dashModel", "dashBatterySpec", "dashControllerSpec", "dashVoltage", "dashNote"].forEach((id) => $(id).addEventListener("input", updateDashboard));
+  ["dashModel", "dashBatterySpec", "dashControllerSpec", "dashVoltage", "dashChargerCurrent", "dashTargetVoltage", "dashChargeEfficiency", "dashNote"].forEach((id) => $(id).addEventListener("input", updateDashboard));
   $("batteryNominal").value = defaults.battery.nominal;
   $("batteryFull").value = defaults.battery.full;
   $("batteryLow").value = defaults.battery.low;
@@ -843,6 +909,7 @@ function runInternalTests() {
     ["Converter failure diagnosis", diagnosticRules.evaluate("accessories", { fuseIntact: "Yes", converterInput: "Yes", converterOutput: "0" }).causes[0].name === "DC-DC converter failure"],
     ["Repeated fuse stop", diagnosticRules.evaluate("fuseBlows", { repeatedFuse: "Yes" }).safetyLevel === "Critical"],
     ["Smoke stop", diagnosticRules.evaluate("dead", { severe: "Smoke" }).stop === "STOP USING THE BIKE"]
+    ,["Charge prediction 50V to 54.1V", estimateFullChargeTime(50, 3, 54.1, 88).hours > 2]
   ];
   return { total: tests.length, failures: tests.filter(([, pass]) => !pass).map(([name]) => name) };
 }
@@ -858,7 +925,15 @@ function init() {
   updateDashboard();
   updateBatteryCalculator();
   updateUpgradeAdvisor();
-  window.ebikeToolkit = { interpolateSoc, batteryHealthCalculator, diagnosticRules, runInternalTests };
+  registerServiceWorker();
+  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, batteryHealthCalculator, diagnosticRules, runInternalTests };
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+function registerServiceWorker() {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}

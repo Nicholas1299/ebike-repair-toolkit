@@ -104,6 +104,7 @@ function flatten(root) {
 
 const local = {};
 const document = {
+  documentElement: { style: { setProperty() {} } },
   getElementById: (id) => elementsById[id] || null,
   createElement: (tag) => new Element(tag),
   querySelector: (selector) => queryWithin(document, selector)[0] || null,
@@ -122,7 +123,7 @@ const context = {
   URL: { createObjectURL: () => "blob:test", revokeObjectURL() {} },
   console
 };
-context.window = { print() {}, ebikeToolkit: null };
+context.window = { print() {}, ebikeToolkit: null, addEventListener() {} };
 context.window.localStorage = context.localStorage;
 
 vm.createContext(context);
@@ -149,6 +150,7 @@ test("upgrade advisor calculates 80W low load", () => {
 });
 test("battery health default Wh", () => near(48 * 19.2, 921.6, 0.01));
 test("battery health SOC interpolation", () => near(context.interpolateSoc(50.25), 67.5, 0.01));
+test("full-charge prediction returns finite time", () => context.window.ebikeToolkit.estimateFullChargeTime(50, 3, 54.1, 88).hours > 2);
 test("diagnosis stop warning", () => context.window.ebikeToolkit.diagnosticRules.evaluate("dead", { severe: "Smoke" }).stop === "STOP USING THE BIKE");
 test("converter failure diagnosis", () => context.window.ebikeToolkit.diagnosticRules.evaluate("accessories", { converterInput: "Yes", converterOutput: "0" }).causes[0].name === "DC-DC converter failure");
 test("all navigation tabs activate their panel", () => {
@@ -183,8 +185,9 @@ test("JSON export function does not throw", () => {
 });
 test("responsive CSS rules exist", () => {
   const css = fs.readFileSync("style.css", "utf8");
-  return css.includes("@media (max-width: 980px)") && css.includes("@media (max-width: 560px)") && css.includes("overflow-x: auto");
+  return css.includes("@media (max-width: 980px)") && css.includes("@media (max-width: 560px)") && css.includes("overflow-x: auto") && css.includes(".hero-dashboard");
 });
+test("PWA files exist", () => fs.existsSync("manifest.webmanifest") && fs.existsSync("sw.js") && fs.existsSync("icon.svg"));
 
 const failures = tests.filter(([, pass]) => !pass);
 console.log(JSON.stringify({ total: tests.length, failures, tests }, null, 2));
