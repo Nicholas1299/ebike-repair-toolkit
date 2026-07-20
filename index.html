@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="JIMOVE MC Pro 3.0 battery, charging, wiring, diagnosis and maintenance dashboard.">
   <title>MC Pro Ebike Repair Toolkit</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
@@ -15,7 +16,14 @@
         <p class="eyebrow">JIMOVE MC Pro 3.0 maintenance dashboard</p>
         <h1>MC Pro Ebike Repair Toolkit</h1>
       </div>
-      <div class="status-pill" id="storageStatus">Saved locally</div>
+      <div class="topbar-actions">
+        <div class="language-switcher" role="group" aria-label="Language">
+          <button type="button" id="langZh" data-lang="zh">中文</button>
+          <span aria-hidden="true">|</span>
+          <button type="button" id="langEn" data-lang="en">English</button>
+        </div>
+        <div class="status-pill" id="storageStatus">Saved locally</div>
+      </div>
     </header>
 
     <main>

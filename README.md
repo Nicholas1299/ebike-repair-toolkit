@@ -13,6 +13,7 @@ The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no back
 ## Current Features
 
 - Modern dark EV battery-app dashboard with large voltage, central battery gauge, charging status, riding range, full-charge time, full-charge clock estimate, battery health, and quick action buttons.
+- Bilingual interface for English and Simplified Chinese with browser-language detection, instant switching, and saved language preference in `mcProLanguage`.
 - Battery full-charge time prediction using current voltage, target full voltage, charger current, and charge efficiency.
 - Voltage History chart using plain SVG, with date/time, voltage, estimated percentage, and charging/resting status.
 - Simple voltage record form with localStorage persistence.
@@ -24,6 +25,21 @@ The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no back
 - Battery Health calculator using a 48V / 13-series lithium-ion voltage curve, age, cycles, range retention, voltage sag, temperature, and physical condition.
 - Battery Health history with latest-vs-previous comparison, delete, JSON export, and print.
 - PWA files: `manifest.webmanifest`, `sw.js`, and `icon.svg`.
+
+## Language Support
+
+The app supports:
+
+- English
+- Simplified Chinese
+
+The app detects the browser language on first visit. Browsers beginning with `zh` use Simplified Chinese; all others use English. The selected language is saved in localStorage under:
+
+```text
+mcProLanguage
+```
+
+The header switcher changes language immediately without refreshing the page. The same app, calculations, reports, and localStorage records are reused; no duplicate HTML pages are created.
 
 ## Run Locally
 
@@ -108,6 +124,8 @@ Run the app locally and test:
 
 - Every navigation tab.
 - Home dashboard voltage input, Start Charging, Record Voltage, large gauge, riding range, charge time, full-charge clock time, and battery-health summary.
+- English to Chinese and Chinese to English language switching.
+- Saved language preference after reload or PWA reopen.
 - Voltage History chart and Add Voltage Record form.
 - Charge Predictor settings and full-charge time prediction.
 - Battery calculations.
@@ -117,6 +135,7 @@ Run the app locally and test:
 - Diagnostic report save, delete, JSON export, and print.
 - Battery Health inputs, validation, save, compare, delete, JSON export, and print.
 - Mobile widths: 320px, 375px, 768px, and desktop.
+- No missing translation keys from the development check.
 
 The JavaScript exposes a small browser-side test helper:
 

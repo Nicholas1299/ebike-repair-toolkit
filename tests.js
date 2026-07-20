@@ -31,6 +31,7 @@ class Element {
     this.type = "";
     this.href = "";
     this.download = "";
+    this.parentElement = null;
   }
   set innerHTML(value) {
     this._innerHTML = String(value);
@@ -40,11 +41,13 @@ class Element {
   append(...nodes) {
     nodes.forEach((node) => {
       this.children.push(node);
+      node.parentElement = this;
       allElements.push(node);
     });
   }
   appendChild(node) {
     this.children.push(node);
+    node.parentElement = this;
     allElements.push(node);
     return node;
   }
@@ -69,6 +72,8 @@ ids.forEach((id) => {
   elementsById[id].classList.add("nav-btn");
   elementsById[id].dataset.tab = id.replace("Tab", "Panel");
 });
+elementsById.langZh.dataset.lang = "zh";
+elementsById.langEn.dataset.lang = "en";
 ["dashboardPanel", "batteryPanel", "upgradePanel", "wiringPanel", "diagnosisPanel", "healthPanel"].forEach((id) => {
   elementsById[id].className = "tab-panel";
   elementsById[id].classList.add("tab-panel");
@@ -83,6 +88,7 @@ function queryWithin(root, selector) {
   if (selector === ".accessory-item") return scope.filter((el) => el.className.includes("accessory-item"));
   if (selector === ".power-input") return scope.filter((el) => el.className.includes("power-input"));
   if (selector === "[data-delete-diag]" || selector === "[data-delete-health]" || selector === "[data-symptom]" || selector === "[data-answer]") return [];
+  if (selector === "[data-lang]") return scope.filter((el) => el.dataset && el.dataset.lang);
   if (selector === "#wiringSvg .component") return [];
   if (selector === ".tab-panel.active") return scope.find((el) => el.className.includes("tab-panel") && el.className.includes("active")) ? [scope.find((el) => el.className.includes("tab-panel") && el.className.includes("active"))] : [];
   if (selector === 'input[type="checkbox"]') return scope.filter((el) => el.type === "checkbox");
@@ -105,25 +111,54 @@ function flatten(root) {
 const local = {};
 const document = {
   documentElement: { style: { setProperty() {} } },
+  body: null,
   getElementById: (id) => elementsById[id] || null,
   createElement: (tag) => new Element(tag),
+  createTreeWalker: (root) => {
+    const textNodes = [];
+    const collect = (node) => {
+      if (node.textContent) {
+        textNodes.push({
+          parentElement: node,
+          get nodeValue() { return node.textContent; },
+          set nodeValue(value) { node.textContent = value; }
+        });
+      }
+      node.children.forEach(collect);
+    };
+    if (root === document || root === document.body) allElements.forEach((el) => collect(el));
+    else collect(root);
+    let index = -1;
+    return {
+      currentNode: null,
+      nextNode() {
+        index += 1;
+        this.currentNode = textNodes[index] || null;
+        return Boolean(this.currentNode);
+      }
+    };
+  },
   querySelector: (selector) => queryWithin(document, selector)[0] || null,
   querySelectorAll: (selector) => queryWithin(document, selector),
   addEventListener: (type, fn) => { if (type === "DOMContentLoaded") fn(); }
 };
+document.body = new Element("body");
 
 const context = {
   document,
   window: {},
   localStorage: {
     getItem: (key) => local[key] || null,
-    setItem: (key, value) => { local[key] = String(value); }
+    setItem: (key, value) => { local[key] = String(value); },
+    removeItem: (key) => { delete local[key]; }
   },
   Blob: function Blob() {},
   URL: { createObjectURL: () => "blob:test", revokeObjectURL() {} },
   console
 };
-context.window = { print() {}, ebikeToolkit: null, addEventListener() {} };
+context.navigator = { language: "en-US", userLanguage: "en-US", serviceWorker: null };
+context.NodeFilter = { SHOW_TEXT: 4, FILTER_REJECT: 2, FILTER_ACCEPT: 1 };
+context.window = { print() {}, ebikeToolkit: null, addEventListener() {}, NodeFilter: context.NodeFilter };
 context.window.localStorage = context.localStorage;
 
 vm.createContext(context);
@@ -151,6 +186,34 @@ test("upgrade advisor calculates 80W low load", () => {
 test("battery health default Wh", () => near(48 * 19.2, 921.6, 0.01));
 test("battery health SOC interpolation", () => near(context.interpolateSoc(50.25), 67.5, 0.01));
 test("full-charge prediction returns finite time", () => context.window.ebikeToolkit.estimateFullChargeTime(50, 3, 54.1, 88).hours > 2);
+test("browser language detection selects Chinese for zh browser", () => {
+  context.localStorage.removeItem("mcProLanguage");
+  context.navigator.language = "zh-SG";
+  const detected = context.window.ebikeToolkit.detectLanguage();
+  context.navigator.language = "en-US";
+  return detected === "zh";
+});
+test("switching to Chinese updates html lang and persists", () => {
+  context.window.ebikeToolkit.applyLanguage("zh");
+  return document.documentElement.lang === "zh-CN" && local.mcProLanguage === "zh" && elementsById.startChargingBtn.textContent.includes("充电");
+});
+test("switching back to English updates html lang", () => {
+  context.window.ebikeToolkit.applyLanguage("en");
+  return document.documentElement.lang === "en" && local.mcProLanguage === "en" && elementsById.startChargingBtn.textContent.includes("Charging");
+});
+test("Chinese charge time uses translated duration", () => {
+  context.window.ebikeToolkit.applyLanguage("zh");
+  context.updateDashboard();
+  const translated = elementsById.dashChargeTime.textContent.includes("小时") || elementsById.dashChargeTime.textContent.includes("分钟");
+  context.window.ebikeToolkit.applyLanguage("en");
+  return translated;
+});
+test("missing translation key check returns empty list", () => {
+  context.window.ebikeToolkit.applyLanguage("zh");
+  const ok = context.window.ebikeToolkit.findMissingTranslationKeys().length === 0;
+  context.window.ebikeToolkit.applyLanguage("en");
+  return ok;
+});
 test("dashboard range estimate is exposed", () => near(context.window.ebikeToolkit.estimateRangeKm(65), 42.25, 0.01));
 test("voltage history records charging status and renders chart", () => {
   elementsById.dashVoltage.value = "50.2";

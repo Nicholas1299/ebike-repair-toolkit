@@ -5,6 +5,470 @@ const storageKeys = {
   voltageHistory: "ebikeRepairToolkit.voltageHistory.v01"
 };
 
+const languageKey = "mcProLanguage";
+
+const translations = {
+  en: {
+    appTitle: "MC Pro Ebike Repair Toolkit",
+    metaDescription: "JIMOVE MC Pro 3.0 battery, charging, wiring, diagnosis and maintenance dashboard."
+  },
+  zh: {
+    appTitle: "MC Pro 电动车维修工具",
+    metaDescription: "JIMOVE MC Pro 3.0 电池、充电、接线、故障诊断和维护仪表板。",
+    text: {
+      "JIMOVE MC Pro 3.0 maintenance dashboard": "JIMOVE MC Pro 3.0 维护仪表板",
+      "Language": "语言",
+      "Main sections": "主要功能区",
+      "Diagram controls": "接线图控制",
+      "Scrollable MC Pro wiring diagram": "可横向滚动的 MC Pro 接线图",
+      "Estimated battery state": "预计电池状态",
+      "Voltage history chart": "电压记录图表",
+      "Voltage record value": "电压记录数值",
+      "Voltage record status": "电压记录状态",
+      "MC Pro Ebike Repair Toolkit": "MC Pro 电动车维修工具",
+      "Saved locally": "已本地保存",
+      "Dashboard": "仪表板",
+      "Charge Predictor": "充满时间预测",
+      "Upgrade Advisor": "升级建议",
+      "MC Pro Wiring": "MC Pro 接线图",
+      "Fault Diagnosis": "故障诊断",
+      "Battery Health": "电池健康",
+      "[RESTING] Battery estimate": "[静置] 电池估算",
+      "[CHARGING] Active session": "[充电中] 当前充电",
+      "Current battery voltage": "当前电池电压",
+      "estimated": "估算",
+      "Voltage": "电压",
+      "Estimated riding range": "预计骑行里程",
+      "Estimated charging time": "预计充电时间",
+      "Estimated full-charge clock time": "预计充满时间",
+      "Battery health": "电池健康",
+      "Start Charging": "开始充电",
+      "Stop Charging": "停止充电",
+      "Record Voltage": "记录电压",
+      "Voltage History": "电压记录",
+      "Date, time, voltage, estimated percentage, and charging/resting status.": "日期、时间、电压、预计电量以及充电/静置状态。",
+      "Voltage record": "电压记录",
+      "Status": "状态",
+      "Resting": "静置",
+      "Charging": "充电中",
+      "Add Voltage Record": "添加电压记录",
+      "Detailed battery, charger, and technical settings for the dashboard estimates.": "用于仪表板估算的电池、充电器和技术设置。",
+      "Full-Charge Predictor": "充满时间预测",
+      "Charger current": "充电器电流",
+      "Target full voltage": "目标满电电压",
+      "Charge efficiency": "充电效率",
+      "Charger profile": "充电器设置",
+      "Estimated remaining energy": "预计剩余能量",
+      "Energy to full": "充满所需能量",
+      "Estimate only. Charging slows near full and varies by charger, BMS, battery age and temperature.": "仅为估算。接近满电时充电会变慢，实际时间会受充电器、BMS、电池老化和温度影响。",
+      "Ebike Details": "电动车资料",
+      "Ebike model": "电动车型号",
+      "Battery specification": "电池规格",
+      "Controller specification": "控制器规格",
+      "Today's Note": "今日备注",
+      "Battery Calculator": "电池计算器",
+      "Clearly labelled estimates for battery energy, accessory use, and charging time.": "清楚标示电池能量、配件用电和充电时间估算。",
+      "Battery Inputs": "电池输入",
+      "Battery nominal voltage": "电池标称电压",
+      "Full reference voltage": "满电参考电压",
+      "Low reference voltage": "低电压参考",
+      "Battery capacity": "电池容量",
+      "Accessory load": "配件负载",
+      "Expected usage time": "预计使用时间",
+      "Calculated Estimates": "计算结果",
+      "Total battery energy": "电池总能量",
+      "Estimated remaining percentage": "预计剩余电量",
+      "Estimated remaining Wh": "预计剩余 Wh",
+      "Accessory energy use": "配件耗电",
+      "Battery consumed by accessories": "配件消耗电池百分比",
+      "Approximate charging time": "大约充电时间",
+      "Estimate only: voltage sag, battery age, temperature, BMS limits, and load can change real results.": "仅为估算：电压下跌、电池老化、温度、BMS 限制和负载都会影响实际结果。",
+      "Select planned accessories to estimate 12V converter load and wiring needs.": "选择计划安装的配件，以估算 12V 转换器负载和接线需求。",
+      "Electrical Accessories": "电气配件",
+      "Load Results": "负载结果",
+      "Total accessory load": "配件总负载",
+      "Total output current at 12V": "12V 总输出电流",
+      "48V battery-side current at 90%": "90% 效率下 48V 电池侧电流",
+      "Energy consumed over 1 hour": "1 小时耗电量",
+      "48V 19.2Ah battery used per hour": "每小时消耗 48V 19.2Ah 电池",
+      "Recommended converter": "建议转换器",
+      "Recommended fuse": "建议保险丝",
+      "Recommended connector": "建议接头",
+      "Recommended wire size": "建议线径",
+      "Battery impact level": "电池影响等级",
+      "Safety Notes": "安全说明",
+      "Disconnect the battery before wiring.": "接线前请断开电池。",
+      "Fuse the positive converter branch close to the battery.": "在靠近电池的位置为转换器正极分路加保险丝。",
+      "Do not connect the converter to throttle, Hall sensor, brake sensor or display signal wires.": "不要把转换器接到油门、Hall 传感器、刹车传感器或仪表信号线。",
+      "Do not combine two separate 12V power outputs directly.": "不要直接并联两个独立的 12V 输出。",
+      "Do not include speed unlock, limiter bypass or illegal power modification.": "不要进行解速、限速旁路或非法功率改装。",
+      "Singapore reminder: keep ebike electrical work compliant with local LTA rules and road safety requirements.": "新加坡提醒：电动车电气改装需符合本地 LTA 规则和道路安全要求。",
+      "Lithium battery fire warning: damaged, overheated, punctured, or incorrectly wired packs can ignite. Stop use if there is swelling, smoke, heat, or chemical smell.": "锂电池火灾警告：损坏、过热、刺穿或接线错误的电池包可能起火。如有膨胀、冒烟、发热或化学气味，请停止使用。",
+      "Interactive JIMOVE MC Pro 3.0 wiring diagram. Factory wire colours and connector pinouts must be verified physically.": "交互式 JIMOVE MC Pro 3.0 接线图。原厂线色和接头针脚必须实物核对。",
+      "Show power flow": "显示电源流向",
+      "Show 48V circuit": "显示 48V 电路",
+      "Show 12V circuit": "显示 12V 电路",
+      "Show signal wires": "显示信号线",
+      "Reset diagram": "重置接线图",
+      "Select a component": "选择一个部件",
+      "Tap any diagram block to see voltage, connector, fuse, faults, safety notes, and basic multimeter tests.": "点击图中的任何方块，可查看电压、接头、保险丝、常见故障、安全说明和基础万用表测试。",
+      "Legend": "图例",
+      "Red: positive": "红色：正极",
+      "Black/dark grey: negative": "黑色/深灰色：负极",
+      "Orange: switched or protected 12V positive": "橙色：开关或受保护的 12V 正极",
+      "Blue: low-voltage signal connection": "蓝色：低压信号连接",
+      "Green: motor/control connection": "绿色：电机/控制连接",
+      "My Installation": "我的安装",
+      "Battery: 48V 19.2Ah": "电池：48V 19.2Ah",
+      "Converter: 48V to 12V 10A": "转换器：48V 转 12V 10A",
+      "Accessory branch fuse: 5A": "配件分路保险丝：5A",
+      "Converter connector: XT30": "转换器接头：XT30",
+      "Main drive connector: original connector or correctly rated XT60": "主驱动接头：原厂接头或额定值合适的 XT60",
+      "Expected converter output: approximately 12V-13.8V depending on converter design": "预计转换器输出：约 12V-13.8V，视转换器设计而定",
+      "[CRITICAL] Verification warning": "[严重] 核对警告",
+      "This diagram is based on known MC Pro 3.0 system information and the owner's accessory installation. Original wire colours and connector pinouts must be physically verified with a multimeter before connection.": "此图基于已知 MC Pro 3.0 系统资料和车主配件安装方案。接线前必须用万用表实物核对原厂线色和接头针脚。",
+      "Do not assume factory wire colours or pinouts are confirmed. Do not connect accessories to display, throttle, Hall sensor, brake sensor, or motor phase wires.": "不要假设原厂线色或针脚已经确认。不要把配件接到仪表、油门、Hall 传感器、刹车传感器或电机相线。",
+      "Rule-based guided checks. This is not AI diagnosis and does not bypass safety inspection.": "基于规则的引导检查。这不是 AI 诊断，也不能替代安全检查。",
+      "Choose a symptom": "选择故障现象",
+      "Start": "开始",
+      "Previous": "上一步",
+      "Restart Diagnosis": "重新诊断",
+      "Diagnosis Result": "诊断结果",
+      "Select a symptom to begin.": "请选择故障现象开始。",
+      "Saved Diagnostic Reports": "已保存诊断报告",
+      "Export JSON": "导出 JSON",
+      "Print report": "打印报告",
+      "Owner-level lithium battery health estimate using resting voltage, range, sag, age, and condition.": "根据静置电压、里程、电压下跌、年龄和状态进行车主级锂电池健康估算。",
+      "Battery Health Inputs": "电池健康输入",
+      "Current resting voltage": "当前静置电压",
+      "Battery age years": "电池年龄（年）",
+      "Battery age months": "电池年龄（月）",
+      "Approx total charge cycles": "大约总充电循环",
+      "Full-charge measured voltage": "满电实测电压",
+      "Voltage after resting": "静置后电压",
+      "Voltage under load": "负载下电压",
+      "Typical range when new": "新电池典型里程",
+      "Current typical range": "当前典型里程",
+      "Battery temperature status": "电池温度状态",
+      "Physical condition": "外观状态",
+      "Normal": "正常",
+      "Warm": "温热",
+      "Very hot": "非常热",
+      "Unknown": "未知",
+      "Swollen": "膨胀",
+      "Damaged casing": "外壳损坏",
+      "Corrosion": "腐蚀",
+      "Water exposure": "进水",
+      "Health Results": "健康结果",
+      "Save health check": "保存健康检查",
+      "Print result": "打印结果",
+      "Battery Health History": "电池健康历史",
+      "No voltage records yet": "暂无电压记录",
+      "No voltage records saved.": "没有已保存的电压记录。",
+      "Voltage trend": "电压趋势",
+      "Latest": "最近",
+      "records": "记录",
+      "estimate": "估算",
+      "Good": "良好",
+      "Fair": "一般",
+      "Degraded": "已衰减",
+      "Poor": "较差",
+      "Safe": "安全",
+      "Caution": "注意",
+      "Warning": "警告",
+      "Critical": "严重",
+      "Low": "低",
+      "Moderate": "中等",
+      "High": "高",
+      "LOW LOAD": "低负载",
+      "MODERATE LOAD": "中等负载",
+      "HIGH LOAD - REDUCE ACCESSORIES": "高负载 - 减少配件",
+      "Continue normal use and monitor": "可继续正常使用并观察",
+      "Monitor range and voltage sag": "观察里程和电压下跌",
+      "Arrange battery capacity test": "建议进行电池容量测试",
+      "Professional inspection recommended": "建议由专业人员检查",
+      "Battery replacement should be considered": "可考虑更换电池",
+      "Stop use immediately": "立即停止使用",
+      "STOP USING THE BIKE": "停止使用车辆",
+      "STOP USING AND DO NOT CHARGE": "停止使用并不要充电",
+      "Most likely cause": "最可能原因",
+      "Other possible causes": "其他可能原因",
+      "Why the app reached the conclusion": "应用得出结论的原因",
+      "Safety risk level": "安全风险等级",
+      "Checks to perform next": "下一步检查",
+      "Required tools": "所需工具",
+      "Expected multimeter readings": "万用表预期读数",
+      "When to stop and call a professional": "何时应停止并找专业维修人员",
+      "Save Diagnostic Report": "保存诊断报告",
+      "Delete report": "删除报告",
+      "Delete record": "删除记录",
+      "No saved diagnostic reports.": "没有已保存的诊断报告。",
+      "No saved battery-health checks.": "没有已保存的电池健康检查。",
+      "Voltage is required.": "请输入电压。",
+      "Negative voltage is not possible.": "电压不能为负数。",
+      "Supported 48V battery voltage range is 30V-60V for validation.": "用于验证的 48V 电池支持范围为 30V-60V。",
+      "Voltage must be within the supported 40V-54.1V prediction range.": "电压必须在支持的 40V-54.1V 预测范围内。",
+      "Charger current must be greater than zero.": "充电器电流必须大于零。",
+      "Charge efficiency must be between 50% and 100%.": "充电效率必须在 50% 到 100% 之间。",
+      "Target voltage is already reached or below current voltage.": "目标电压已经达到或低于当前电压。",
+      "must be greater than zero.": "必须大于零。",
+      "Check inputs": "检查输入",
+      "Critical low voltage": "严重低电压",
+      "Low charge": "低电量",
+      "Monitor": "观察",
+      "Nominal voltage must be greater than zero.": "标称电压必须大于零。",
+      "Battery capacity must be greater than zero.": "电池容量必须大于零。",
+      "Negative values are not valid.": "不能输入负数。",
+      "Supported 48V battery voltage range is 0V-60V for this calculator.": "此计算器支持的 48V 电池电压范围为 0V-60V。",
+      "Full reference voltage must be higher than low reference voltage.": "满电参考电压必须高于低电压参考。",
+      "No charger current": "没有充电器电流",
+      "power in watts": "功率，单位 W",
+      "CarPlay display": "CarPlay 显示屏",
+      "USB-A charger": "USB-A 充电器",
+      "USB-C PD charger": "USB-C PD 充电器",
+      "Wireless phone charger": "无线手机充电器",
+      "LED headlight": "LED 大灯",
+      "Auxiliary spotlight": "辅助射灯",
+      "Brake light": "刹车灯",
+      "Tail light": "尾灯",
+      "Turn signal kit": "转向灯套件",
+      "Hazard lights": "危险警示灯",
+      "LED strip": "LED 灯条",
+      "Underbody light": "底盘灯",
+      "Electric horn": "电喇叭",
+      "GPS tracker": "GPS 追踪器",
+      "Dash camera": "行车记录仪",
+      "Rear camera": "后摄像头",
+      "TPMS display": "胎压显示器",
+      "Voltmeter": "电压表",
+      "Cooling fan": "冷却风扇",
+      "Alarm system": "报警系统",
+      "Reduce simultaneous accessories before choosing converter": "选择转换器前请减少同时使用的配件",
+      "Recalculate after load reduction": "降低负载后重新计算",
+      "Do not finalize connector until load is reduced": "降低负载前不要确定接头",
+      "Do not finalize wire size until load is reduced": "降低负载前不要确定线径",
+      "At least 1.5 mm2": "至少 1.5 mm2",
+      "calculated with margin": "已加入余量计算",
+      "Input voltage": "输入电压",
+      "Output voltage": "输出电压",
+      "Function": "功能",
+      "Recommended fuse": "建议保险丝",
+      "Common faults": "常见故障",
+      "Safety notes": "安全说明",
+      "Basic multimeter test": "基础万用表测试",
+      "JIMOVE MC Pro 3.0 wiring diagram": "JIMOVE MC Pro 3.0 接线图",
+      "Interactive diagram separating 48V drive wiring, protected accessory converter branch, 12V accessory distribution, and signal connections.": "交互式图示，区分 48V 驱动接线、受保护的配件转换器分路、12V 配电和信号连接。",
+      "48V drive and converter input": "48V 驱动与转换器输入",
+      "Protected 12V accessory output": "受保护 12V 配件输出",
+      "48V positive via original connector or rated XT60": "48V 正极经原厂接头或额定 XT60",
+      "48V negative return": "48V 负极回路",
+      "Motor phase/Hall harness - do not tap": "电机相线/Hall 线束 - 不要取电",
+      "Display signal harness - do not power accessories": "仪表信号线束 - 不要给配件供电",
+      "Brake cutoff signal - do not tap": "刹车断电信号 - 不要取电",
+      "Throttle/PAS signal - do not tap": "油门/PAS 信号 - 不要取电",
+      "Accessory branch from battery positive": "从电池正极引出的配件分路",
+      "Protected 48V+": "受保护 48V+",
+      "Battery negative to converter input -": "电池负极到转换器输入 -",
+      "12V-13.8V positive": "12V-13.8V 正极",
+      "12V negative return": "12V 负极回路",
+      "48V Battery": "48V 电池",
+      "54.1V full": "54.1V 满电",
+      "Main Connector": "主接头",
+      "Original or XT60": "原厂或 XT60",
+      "Controller": "控制器",
+      "Lishui EPAC": "Lishui EPAC",
+      "Motor": "电机",
+      "Drive output": "驱动输出",
+      "Display": "仪表",
+      "Signal only": "仅信号",
+      "Brake Sensor": "刹车传感器",
+      "Cutoff signal": "断电信号",
+      "Throttle/PAS": "油门/PAS",
+      "5A Fuse": "5A 保险丝",
+      "near battery": "靠近电池",
+      "12V +": "12V +",
+      "12V -": "12V -",
+      "distribution": "配电",
+      "return": "回路",
+      "CarPlay 10W": "CarPlay 10W",
+      "LED Aux 20W": "LED 辅灯 20W",
+      "Fan 2W": "风扇 2W",
+      "USB optional": "USB 可选",
+      "48V 19.2Ah battery": "48V 19.2Ah 电池",
+      "XT60 or original main connector": "XT60 或原厂主接头",
+      "Original controller": "原厂控制器",
+      "Motor connection": "电机连接",
+      "Display connection": "仪表连接",
+      "Brake sensor connection": "刹车传感器连接",
+      "Throttle or PAS signal connection": "油门或 PAS 信号连接",
+      "5A inline accessory fuse": "5A 串联配件保险丝",
+      "XT30 converter branch connector": "XT30 转换器分路接头",
+      "48V-to-12V DC-DC converter": "48V 转 12V DC-DC Converter",
+      "12V positive distribution": "12V 正极配电",
+      "12V negative distribution": "12V 负极配电",
+      "CarPlay display": "CarPlay 显示屏",
+      "LED auxiliary light": "LED 辅助灯",
+      "Optional USB charger": "可选 USB 充电器",
+      "48V nominal, about 54.1V full": "48V 标称，约 54.1V 满电",
+      "48V pack output": "48V 电池包输出",
+      "Battery positive branch": "电池正极分路",
+      "Protected 48V positive": "受保护 48V 正极",
+      "Approximately 12V-13.8V output": "约 12V-13.8V 输出",
+      "Common negative return for 12V accessories.": "12V 配件的共用负极回路。",
+      "Do not charge if swollen, hot, smoking, damaged, or chemically smelling.": "如电池膨胀、发热、冒烟、损坏或有化学气味，不要充电。",
+      "Do not modify controller current or speed limits.": "不要修改控制器电流或速度限制。",
+      "Do not connect accessories to motor phase or Hall wires.": "不要把配件接到电机相线或 Hall 线。",
+      "Do not use display signal wires to power accessories.": "不要使用仪表信号线给配件供电。",
+      "Do not bypass brake cutoff safety devices.": "不要旁路刹车断电安全装置。",
+      "Do not connect 12V accessories to throttle or PAS wires.": "不要把 12V 配件接到油门或 PAS 线。",
+      "Repeated fuse failure is a high-risk electrical warning.": "反复烧保险属于高风险电气警告。",
+      "Verify polarity before plugging in converter.": "插入转换器前请核对极性。",
+      "Do not combine two separate 12V outputs directly.": "不要直接合并两个独立 12V 输出。",
+      "Keep 12V wiring separate from signal wiring.": "12V 接线应与信号线分开。",
+      "Do not connect to unverified signal ground wires.": "不要接到未核实的信号地线。",
+      "Bike completely dead": "整车完全无电",
+      "Display turns on but motor does not run": "仪表可开机但电机不转",
+      "Motor cuts out while riding": "骑行中电机断续",
+      "Battery does not charge": "电池无法充电",
+      "Battery range is too short": "续航太短",
+      "Accessories do not work": "配件不工作",
+      "Fuse blows": "保险丝熔断",
+      "Controller becomes hot": "控制器发热",
+      "Motor makes noise": "电机异响",
+      "Error code displayed": "显示故障代码",
+      "Does the display turn on?": "仪表能否开机？",
+      "What is the measured battery voltage?": "测得的电池电压是多少？",
+      "Was the voltage measured with the battery resting?": "电压是否在电池静置时测量？",
+      "Is the controller receiving battery voltage?": "控制器是否收到电池电压？",
+      "Is the battery connector fully seated?": "电池接头是否完全插紧？",
+      "Any smoke, swelling, chemical smell, severe overheating, melted wiring, repeated fuse failure, or visible battery damage?": "是否有冒烟、膨胀、化学气味、严重过热、线束熔化、反复烧保险或明显电池损坏？",
+      "Is there an error code? Enter it or leave blank.": "是否有故障代码？请输入或留空。",
+      "Does the motor respond when throttle or pedal assist is used?": "使用油门或脚踏助力时电机是否有反应？",
+      "Do the brake levers return fully?": "刹车把手是否完全回位？",
+      "Is a brake-cutoff sensor active?": "刹车断电感应是否持续触发？",
+      "Is the motor connector fully seated?": "电机接头是否完全插紧？",
+      "Did the fault start after rain, wiring work, impact, or accessory installation?": "故障是否在淋雨、改线、撞击或安装配件后发生？",
+      "What is the resting battery voltage?": "静置电池电压是多少？",
+      "Does battery voltage drop sharply under load?": "负载下电池电压是否明显下降？",
+      "Does the controller become hot before cutout?": "断电前控制器是否发热？",
+      "Any severe overheating, smoke, swelling, chemical smell, melted wiring, repeated fuse failure, or visible battery damage?": "是否有严重过热、冒烟、膨胀、化学气味、线束熔化、反复烧保险或明显电池损坏？",
+      "Does the charger indicator light change when connected?": "连接后充电器指示灯是否变化？",
+      "Does the charge port look loose, damaged, wet, or corroded?": "充电口是否松动、损坏、潮湿或腐蚀？",
+      "Any smoke, swelling, chemical smell, heat, or visible battery damage?": "是否有冒烟、膨胀、化学气味、发热或明显电池损坏？",
+      "What is the resting battery voltage after charge?": "充电后静置电池电压是多少？",
+      "Is current range much lower than when new?": "当前续航是否明显低于新车/新电池时？",
+      "Battery temperature during use?": "使用中电池温度如何？",
+      "Is the 5A accessory fuse intact?": "5A 配件保险丝是否完好？",
+      "Does the DC-DC converter have 48V input?": "DC-DC Converter 是否有 48V 输入？",
+      "What is the converter output voltage?": "转换器输出电压是多少？",
+      "Did the fault start after wiring work, rain, impact, or accessory installation?": "故障是否在改线、淋雨、撞击或安装配件后发生？",
+      "Does the fuse fail repeatedly after replacement?": "更换后保险丝是否反复熔断？",
+      "Is there melted wiring, heat, smoke, or smell?": "是否有线束熔化、发热、冒烟或异味？",
+      "Did this start after wiring work or accessory installation?": "是否在改线或安装配件后开始？",
+      "Does the controller become very hot?": "控制器是否非常热？",
+      "Did the fault start after rain, impact, or wiring work?": "故障是否在淋雨、撞击或改线后发生？",
+      "Did the noise start after impact, rain, or wiring work?": "异响是否在撞击、淋雨或改线后出现？",
+      "Enter the displayed error code.": "输入显示的故障代码。",
+      "Does the display stay on?": "仪表是否保持开机？",
+      "Yes": "是",
+      "No": "否",
+      "Not sure": "不确定",
+      "Smoke": "冒烟",
+      "Battery swelling": "电池膨胀",
+      "Strong chemical smell": "强烈化学气味",
+      "Severe overheating": "严重过热",
+      "Melted wiring": "线束熔化",
+      "Repeated fuse failure": "反复烧保险",
+      "Visible battery damage": "明显电池损坏",
+      "Rain": "淋雨",
+      "Wiring work": "改线",
+      "Impact": "撞击",
+      "Accessory installation": "安装配件",
+      "Text": "文字",
+      "Next": "下一步",
+      "Enter a valid non-negative voltage.": "请输入有效的非负电压。",
+      "Diagnosis complete": "诊断完成",
+      "Symptom summary:": "症状摘要：",
+      "Answers entered:": "已输入答案：",
+      "Why the app reached the conclusion:": "应用得出结论的原因：",
+      "No additional cause ranked above the current result.": "没有其他高于当前结果的原因。",
+      "Battery disconnected or open main power path": "电池断开或主电源回路开路",
+      "Battery voltage too low or BMS protection active": "电池电压过低或 BMS 保护已启动",
+      "Loose battery connector": "电池接头松动",
+      "Blown main fuse or controller input missing": "主保险丝熔断或控制器输入缺失",
+      "Brake cutoff stuck": "刹车断电卡住",
+      "Motor connector loose": "电机接头松动",
+      "Display communication fault or controller fault": "仪表通信故障或控制器故障",
+      "Throttle or PAS signal issue": "油门或 PAS 信号问题",
+      "Blown accessory fuse": "配件保险丝熔断",
+      "DC-DC converter has no input": "DC-DC Converter 无输入",
+      "DC-DC converter failure": "DC-DC Converter 故障",
+      "12V accessory short circuit or wiring damage": "12V 配件短路或线束损坏",
+      "12V accessory short circuit": "12V 配件短路",
+      "Wiring damage": "线束损坏",
+      "Charger fault": "充电器故障",
+      "Charging-port fault": "充电口故障",
+      "BMS protection active": "BMS 保护已启动",
+      "Battery degradation": "电池衰减",
+      "Battery voltage sag": "电池电压下跌",
+      "Overheating protection": "过热保护",
+      "Water ingress": "进水",
+      "Hall-sensor fault": "Hall 传感器故障",
+      "Display communication fault": "仪表通信故障",
+      "Severe battery or wiring safety warning": "严重电池或线束安全警告",
+      "A stop-use condition was selected.": "选择了必须停止使用的情况。",
+      "Disconnect the battery only if it can be done safely.": "仅在安全情况下断开电池。",
+      "Move away from combustible materials.": "远离可燃物。",
+      "Do not charge the battery.": "不要给电池充电。",
+      "Do not puncture or open the battery.": "不要刺穿或打开电池。",
+      "Arrange professional inspection.": "请安排专业人员检查。",
+      "Follow local emergency procedures if there is fire or smoke.": "如有火灾或冒烟，请遵循本地紧急程序。",
+      "None until safe professional inspection": "在安全专业检查前无需工具",
+      "Do not continue ordinary multimeter testing during severe battery warning.": "严重电池警告期间不要继续普通万用表测试。",
+      "Digital multimeter": "数字万用表",
+      "Insulated hand tools": "绝缘手工具",
+      "Flashlight": "手电筒",
+      "Correct replacement fuse": "正确规格的替换保险丝"
+      ,"Enter valid required values to calculate battery health. Supported 48V battery voltage validation range: 30V-60V.": "请输入有效的必填值以计算电池健康。48V 电池验证范围为 30V-60V。"
+      ,"Estimated state of charge": "预计电量状态"
+      ,"Nominal Wh": "标称 Wh"
+      ,"Estimated used energy": "预计已用能量"
+      ,"Estimated health score": "预计健康分数"
+      ,"Range retention": "里程保持率"
+      ,"Voltage sag": "电压下跌"
+      ,"Not entered": "未输入"
+      ,"Low sag": "低电压下跌"
+      ,"Moderate sag": "中等电压下跌"
+      ,"Significant sag": "明显电压下跌"
+      ,"Severe sag or high load; investigate further": "严重电压下跌或高负载；需进一步检查"
+      ,"Main factors reducing the score:": "降低分数的主要因素："
+      ,"Recommended action:": "建议操作："
+      ,"How this score was calculated:": "分数计算方式："
+      ,"Range retention and voltage sag have high importance. Full-charge voltage, age, and cycle count have medium importance. Physical damage and very hot temperature apply a high-risk override.": "里程保持率和电压下跌权重较高。满电电压、年龄和循环次数为中等权重。物理损坏和非常高温会触发高风险覆盖。"
+      ,"A true battery capacity test requires controlled charge/discharge equipment. This calculator provides an owner-level estimate only. Voltage varies with load, temperature, chemistry and BMS design. Resting voltage is more useful than voltage during acceleration.": "真实电池容量测试需要受控充放电设备。本计算器只提供车主级估算。电压会随负载、温度、化学体系和 BMS 设计变化。静置电压比加速时电压更有参考价值。"
+      ,"No major scoring penalties from entered data.": "输入数据未显示明显扣分因素。"
+      ,"Range retention penalty:": "里程保持率扣分："
+      ,"Voltage sag penalty:": "电压下跌扣分："
+      ,"Low full-charge voltage penalty:": "满电电压偏低扣分："
+      ,"Age penalty:": "年龄扣分："
+      ,"Cycle count penalty:": "循环次数扣分："
+      ,"Warm battery modifier: -5": "电池温热调整：-5"
+      ,"Corrosion modifier: -12": "腐蚀调整：-12"
+      ,"Physical-danger override applied.": "已应用物理危险覆盖。"
+      ,"Latest vs previous health score:": "最新与上一条健康分数差："
+      ,"points.": "分。"
+    },
+    placeholder: {
+      "Add inspection notes, symptoms, parts to check, or wiring reminders.": "添加检查备注、症状、待查零件或接线提醒。",
+      "e.g. 50.0": "例如 50.0",
+      "optional": "可选",
+      "54.1 reference": "54.1 参考值"
+    }
+  }
+};
+
+let currentLanguage = "en";
+
 const batteryData = {
   dashboardFullVoltage: 54.6,
   lowVoltage: 40,
@@ -168,6 +632,7 @@ let diagnosisState = { symptom: null, step: 0, answers: {} };
 let lastDiagnosisReport = null;
 let lastHealthResult = null;
 let chargingActive = false;
+const textNodeOriginals = new WeakMap();
 
 const $ = (id) => document.getElementById(id);
 
@@ -176,6 +641,140 @@ function qNumber(id, text, unit) { return { id, text, type: "number", unit }; }
 function qText(id, text) { return { id, text, type: "text" }; }
 function info(name, inputVoltage, outputVoltage, fn, connector, fuse, faults, safety, test) {
   return { name, inputVoltage, outputVoltage, function: fn, connector, fuse, faults, safety, test };
+}
+
+function detectLanguage() {
+  const saved = localStorage.getItem(languageKey);
+  if (saved === "zh" || saved === "en") return saved;
+  const browserLanguage = (navigator.language || navigator.userLanguage || "").toLowerCase();
+  return browserLanguage.startsWith("zh") ? "zh" : "en";
+}
+
+function t(key) {
+  if (currentLanguage === "en") return key;
+  return translations.zh.text[key] || translations.zh.placeholder[key] || key;
+}
+
+function translateTextValue(value) {
+  if (currentLanguage === "en") return value;
+  const text = String(value);
+  if (translations.zh.text[text]) return translations.zh.text[text];
+  return text
+    .replace(/\[RESTING\] Battery estimate/g, "[静置] 电池估算")
+    .replace(/\[CHARGING\] Active session/g, "[充电中] 当前充电")
+    .replace(/\[SAFE\]/g, "[安全]")
+    .replace(/\[CAUTION\]/g, "[注意]")
+    .replace(/\[WARNING\]/g, "[警告]")
+    .replace(/\[CRITICAL\]/g, "[严重]")
+    .replace(/High likelihood/g, "较高可信度")
+    .replace(/Medium likelihood/g, "中等可信度")
+    .replace(/Low likelihood/g, "较低可信度")
+    .replace(/Safe/g, "安全")
+    .replace(/Caution/g, "注意")
+    .replace(/Warning/g, "警告")
+    .replace(/Critical/g, "严重")
+    .replace(/Good/g, "良好")
+    .replace(/Fair/g, "一般")
+    .replace(/Degraded/g, "已衰减")
+    .replace(/Poor/g, "较差")
+    .replace(/Resting/g, "静置")
+    .replace(/Charging/g, "充电中")
+    .replace(/calculated with margin/g, "已加入余量计算")
+    .replace(/estimate/g, "估算")
+    .replace(/No voltage records saved\./g, "没有已保存的电压记录。")
+    .replace(/No saved diagnostic reports\./g, "没有已保存的诊断报告。")
+    .replace(/No saved battery-health checks\./g, "没有已保存的电池健康检查。");
+}
+
+function translateElementText(element) {
+  if (!element || element.nodeType !== 1) return;
+  if (!element.dataset.i18nOriginal && element.childNodes.length === 1 && element.firstChild.nodeType === 3) {
+    element.dataset.i18nOriginal = element.textContent;
+  }
+  if (element.dataset.i18nOriginal) {
+    element.textContent = currentLanguage === "en" ? element.dataset.i18nOriginal : translateTextValue(element.dataset.i18nOriginal);
+  }
+}
+
+function translateAttributes(root = document) {
+  root.querySelectorAll("[placeholder]").forEach((element) => {
+    if (!element.dataset.placeholderOriginal) element.dataset.placeholderOriginal = element.getAttribute("placeholder");
+    element.setAttribute("placeholder", currentLanguage === "en" ? element.dataset.placeholderOriginal : translateTextValue(element.dataset.placeholderOriginal));
+  });
+  root.querySelectorAll("[aria-label]").forEach((element) => {
+    if (!element.dataset.ariaOriginal) element.dataset.ariaOriginal = element.getAttribute("aria-label");
+    element.setAttribute("aria-label", currentLanguage === "en" ? element.dataset.ariaOriginal : translateTextValue(element.dataset.ariaOriginal));
+  });
+  root.querySelectorAll("[title]").forEach((element) => {
+    if (!element.dataset.titleOriginal) element.dataset.titleOriginal = element.getAttribute("title");
+    element.setAttribute("title", currentLanguage === "en" ? element.dataset.titleOriginal : translateTextValue(element.dataset.titleOriginal));
+  });
+}
+
+function translateDom(root = document) {
+  const filter = window.NodeFilter || { SHOW_TEXT: 4, FILTER_REJECT: 2, FILTER_ACCEPT: 1 };
+  const walker = document.createTreeWalker(root.body || root, filter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue.trim()) return filter.FILTER_REJECT;
+      if (node.parentElement && ["SCRIPT", "STYLE"].includes(node.parentElement.tagName)) return filter.FILTER_REJECT;
+      return filter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    if (!textNodeOriginals.has(node)) textNodeOriginals.set(node, node.nodeValue);
+    const original = textNodeOriginals.get(node);
+    node.nodeValue = currentLanguage === "en" ? original : translateTextValue(original);
+  });
+  translateAttributes(root);
+}
+
+function formatClock(date) {
+  return date.toLocaleTimeString(currentLanguage === "zh" ? "zh-CN" : undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: currentLanguage === "zh" ? false : undefined
+  });
+}
+
+function applyLanguage(language) {
+  currentLanguage = language === "zh" ? "zh" : "en";
+  localStorage.setItem(languageKey, currentLanguage);
+  document.documentElement.lang = currentLanguage === "zh" ? "zh-CN" : "en";
+  document.title = translations[currentLanguage].appTitle;
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.setAttribute("content", translations[currentLanguage].metaDescription);
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    const active = button.dataset.lang === currentLanguage;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  translateDom();
+  updateDashboard();
+  updateBatteryCalculator();
+  updateUpgradeAdvisor();
+  renderVoltageHistory();
+  renderHealthHistory();
+  findMissingTranslationKeys();
+}
+
+function setupLanguage() {
+  currentLanguage = detectLanguage();
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+  });
+  applyLanguage(currentLanguage);
+}
+
+function findMissingTranslationKeys() {
+  if (currentLanguage === "en") return [];
+  const missing = [];
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    if (!translations.zh.text[element.dataset.i18n]) missing.push(element.dataset.i18n);
+  });
+  if (missing.length) console.warn("Missing translation keys:", missing);
+  return missing;
 }
 
 const storageManager = {
@@ -240,14 +839,14 @@ function interpolateSoc(voltage) {
 }
 
 function validateVoltage(value, required) {
-  if (value == null) return required ? "Voltage is required." : "";
-  if (value < 0) return "Negative voltage is not possible.";
-  if (value < 30 || value > 60) return "Supported 48V battery voltage range is 30V-60V for validation.";
+  if (value == null) return required ? t("Voltage is required.") : "";
+  if (value < 0) return t("Negative voltage is not possible.");
+  if (value < 30 || value > 60) return t("Supported 48V battery voltage range is 30V-60V for validation.");
   return "";
 }
 
 function validatePositive(value, label) {
-  if (!Number.isFinite(value) || value <= 0) return `${label} must be greater than zero.`;
+  if (!Number.isFinite(value) || value <= 0) return `${t(label)} ${t("must be greater than zero.")}`;
   return "";
 }
 
@@ -265,7 +864,7 @@ function saveDashboard() {
     note: $("dashNote").value
   };
   storageManager.write(storageKeys.dashboard, data);
-  $("storageStatus").textContent = "Saved locally";
+  $("storageStatus").textContent = t("Saved locally");
 }
 
 function loadDashboard() {
@@ -286,10 +885,10 @@ function estimateFullChargeTime(currentVoltage, chargerCurrent, targetVoltage, e
   const targetSoc = interpolateSoc(targetVoltage);
   const efficiency = efficiencyPercent / 100;
   const errors = [];
-  if (currentSoc == null || targetSoc == null) errors.push("Voltage must be within the supported 40V-54.1V prediction range.");
-  if (!Number.isFinite(chargerCurrent) || chargerCurrent <= 0) errors.push("Charger current must be greater than zero.");
-  if (!Number.isFinite(efficiency) || efficiency < 0.5 || efficiency > 1) errors.push("Charge efficiency must be between 50% and 100%.");
-  if (!errors.length && targetSoc <= currentSoc) errors.push("Target voltage is already reached or below current voltage.");
+  if (currentSoc == null || targetSoc == null) errors.push(t("Voltage must be within the supported 40V-54.1V prediction range."));
+  if (!Number.isFinite(chargerCurrent) || chargerCurrent <= 0) errors.push(t("Charger current must be greater than zero."));
+  if (!Number.isFinite(efficiency) || efficiency < 0.5 || efficiency > 1) errors.push(t("Charge efficiency must be between 50% and 100%."));
+  if (!errors.length && targetSoc <= currentSoc) errors.push(t("Target voltage is already reached or below current voltage."));
   if (errors.length) return { errors };
   const remainingAh = batteryData.capacityAh * ((targetSoc - currentSoc) / 100);
   const bulkHours = remainingAh / (chargerCurrent * efficiency);
@@ -311,13 +910,14 @@ function formatDuration(hours) {
   const totalMinutes = Math.max(0, Math.round(hours * 60));
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
+  if (currentLanguage === "zh") return h > 0 ? `${h}小时${m}分钟` : `${m}分钟`;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
 function formatFullAt(hours) {
   if (!Number.isFinite(hours)) return "--";
   const date = new Date(Date.now() + hours * 60 * 60 * 1000);
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return formatClock(date);
 }
 
 function estimateRangeKm(percent) {
@@ -331,21 +931,21 @@ function getLatestHealthSummary() {
     return `${formatNumber(Number(records[0].healthScore), 0)}/100`;
   }
   const voltage = numberValue("dashVoltage");
-  if (voltage <= 40) return "Critical low voltage";
+  if (voltage <= 40) return t("Critical low voltage");
   const soc = interpolateSoc(voltage);
-  if (soc != null && soc < 20) return "Low charge";
-  return "Monitor";
+  if (soc != null && soc < 20) return t("Low charge");
+  return t("Monitor");
 }
 
 function updateChargingStatus() {
   const pill = $("chargingStatusPill");
   const startButton = $("startChargingBtn");
-  const status = chargingActive ? "[CHARGING] Active session" : "[RESTING] Battery estimate";
+  const status = chargingActive ? t("[CHARGING] Active session") : t("[RESTING] Battery estimate");
   if (pill) {
     pill.textContent = status;
     pill.className = chargingActive ? "status-chip charging" : "status-chip";
   }
-  if (startButton) startButton.textContent = chargingActive ? "Stop Charging" : "Start Charging";
+  if (startButton) startButton.textContent = chargingActive ? t("Stop Charging") : t("Start Charging");
 }
 
 function updateDashboard() {
@@ -359,7 +959,7 @@ function updateDashboard() {
   setText("dashRangeEstimate", range == null ? "-- km" : `${formatNumber(range, 0)} km`);
   setText("dashBatteryHealthSummary", getLatestHealthSummary());
   setText("dashWh", `${formatNumber(totalWh * (percent / 100), 0)} Wh`);
-  setText("dashWhToFull", charge.errors.length ? "Check inputs" : `${formatNumber(charge.whToFull, 0)} Wh`);
+  setText("dashWhToFull", charge.errors.length ? t("Check inputs") : `${formatNumber(charge.whToFull, 0)} Wh`);
   setText("dashChargeTime", charge.errors.length ? "--" : formatDuration(charge.hours));
   setText("dashFullAt", charge.errors.length ? "--" : formatFullAt(charge.hours));
   setText("dashChargerSummary", `${formatNumber(numberValue("dashChargerCurrent"), 1)}A`);
@@ -412,8 +1012,8 @@ function renderVoltageHistory() {
   const height = 240;
   const pad = 36;
   if (!records.length) {
-    chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect><text x="${width / 2}" y="${height / 2}" fill="#a6b4c2" text-anchor="middle" font-size="16" font-weight="700">No voltage records yet</text>`;
-    list.innerHTML = "<p>No voltage records saved.</p>";
+    chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect><text x="${width / 2}" y="${height / 2}" fill="#a6b4c2" text-anchor="middle" font-size="16" font-weight="700">${t("No voltage records yet")}</text>`;
+    list.innerHTML = `<p>${t("No voltage records saved.")}</p>`;
     return;
   }
   const points = records.slice(0, 12).reverse();
@@ -434,11 +1034,11 @@ function renderVoltageHistory() {
   const path = coords.map((point) => `${point.x},${point.y}`).join(" ");
   const circles = coords.map(({ x, y, record }) => {
     const color = record.status === "Charging" ? "#2dd4bf" : "#60a5fa";
-    const label = `${new Date(record.timestamp).toLocaleString()} | ${formatNumber(Number(record.voltage), 1)}V | ${formatNumber(Number(record.percent), 0)}% | ${record.status}`;
+    const label = `${new Date(record.timestamp).toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined)} | ${formatNumber(Number(record.voltage), 1)}V | ${formatNumber(Number(record.percent), 0)}% | ${translateTextValue(record.status)}`;
     return `<circle cx="${x}" cy="${y}" r="7" fill="${color}" stroke="#0b0f14" stroke-width="3"><title>${label}</title></circle>`;
   }).join("");
-  chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect>${grid}<polyline fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${path}"></polyline>${circles}<text x="${pad}" y="24" fill="#eef4f8" font-size="14" font-weight="800">Voltage trend</text><text x="${width - pad}" y="${height - 10}" fill="#a6b4c2" text-anchor="end" font-size="12">Latest ${Math.min(records.length, 12)} records</text>`;
-  list.innerHTML = records.slice(0, 6).map((record) => `<div class="history-item voltage-row"><p><strong>${new Date(record.timestamp).toLocaleString()}</strong></p><p>${formatNumber(Number(record.voltage), 1)}V | ${formatNumber(Number(record.percent), 0)}% estimate | ${record.status}</p></div>`).join("");
+  chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect>${grid}<polyline fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${path}"></polyline>${circles}<text x="${pad}" y="24" fill="#eef4f8" font-size="14" font-weight="800">${t("Voltage trend")}</text><text x="${width - pad}" y="${height - 10}" fill="#a6b4c2" text-anchor="end" font-size="12">${t("Latest")} ${Math.min(records.length, 12)} ${t("records")}</text>`;
+  list.innerHTML = records.slice(0, 6).map((record) => `<div class="history-item voltage-row"><p><strong>${new Date(record.timestamp).toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined)}</strong></p><p>${formatNumber(Number(record.voltage), 1)}V | ${formatNumber(Number(record.percent), 0)}% ${t("estimate")} | ${translateTextValue(record.status)}</p></div>`).join("");
 }
 
 function setupVoltageHistory() {
@@ -465,15 +1065,15 @@ function updateBatteryCalculator() {
   const accessoryLoad = numberValue("accessoryLoad");
   const usageHours = numberValue("usageHours");
   const errors = [];
-  if (nominal <= 0) errors.push("Nominal voltage must be greater than zero.");
-  if (ah <= 0) errors.push("Battery capacity must be greater than zero.");
-  if ([full, low, current, charger, accessoryLoad, usageHours].some((value) => value < 0)) errors.push("Negative values are not valid.");
-  if (current > 60 || full > 60 || low > 60) errors.push("Supported 48V battery voltage range is 0V-60V for this calculator.");
-  if (full <= low) errors.push("Full reference voltage must be higher than low reference voltage.");
+  if (nominal <= 0) errors.push(t("Nominal voltage must be greater than zero."));
+  if (ah <= 0) errors.push(t("Battery capacity must be greater than zero."));
+  if ([full, low, current, charger, accessoryLoad, usageHours].some((value) => value < 0)) errors.push(t("Negative values are not valid."));
+  if (current > 60 || full > 60 || low > 60) errors.push(t("Supported 48V battery voltage range is 0V-60V for this calculator."));
+  if (full <= low) errors.push(t("Full reference voltage must be higher than low reference voltage."));
   $("batteryValidation").textContent = errors.join(" ");
   if (errors.length) {
     ["totalWh", "remainingPercent", "remainingWh", "accessoryWh", "accessoryPercent", "chargeTime"].forEach((id) => {
-      $(id).textContent = "Check inputs";
+      $(id).textContent = t("Check inputs");
     });
     return;
   }
@@ -484,11 +1084,11 @@ function updateBatteryCalculator() {
   const accessoryPercent = totalWh > 0 ? (accessoryWh / totalWh) * 100 : 0;
   const chargeTime = charger > 0 ? (ah * ((100 - percent) / 100)) / charger : 0;
   $("totalWh").textContent = `${formatNumber(totalWh, 1)} Wh`;
-  $("remainingPercent").textContent = `${formatNumber(percent, 0)}% estimate`;
+  $("remainingPercent").textContent = `${formatNumber(percent, 0)}% ${t("estimate")}`;
   $("remainingWh").textContent = `${formatNumber(remainingWh, 1)} Wh`;
   $("accessoryWh").textContent = `${formatNumber(accessoryWh, 1)} Wh`;
-  $("accessoryPercent").textContent = `${formatNumber(accessoryPercent, 1)}% estimate`;
-  $("chargeTime").textContent = charger > 0 ? `${formatNumber(chargeTime, 1)} h estimate` : "No charger current";
+  $("accessoryPercent").textContent = `${formatNumber(accessoryPercent, 1)}% ${t("estimate")}`;
+  $("chargeTime").textContent = charger > 0 ? `${formatNumber(chargeTime, 1)} h ${t("estimate")}` : t("No charger current");
 }
 
 function renderAccessories() {
@@ -518,6 +1118,7 @@ function renderAccessories() {
     item.append(checkbox, label, power);
     list.appendChild(item);
   });
+  translateDom(list);
 }
 
 function roundedFuse(inputCurrent) {
@@ -564,13 +1165,13 @@ function updateUpgradeAdvisor() {
     impact = "Moderate";
   }
   const banner = $("safetyStatus");
-  banner.textContent = status;
+  banner.textContent = translateTextValue(status);
   banner.className = `status-banner ${statusClass}`;
-  $("recConverter").textContent = converter;
-  $("recFuse").textContent = fuse;
-  $("recConnector").textContent = connector;
-  $("recWire").textContent = wire;
-  $("impactLevel").textContent = impact;
+  $("recConverter").textContent = translateTextValue(converter);
+  $("recFuse").textContent = translateTextValue(fuse);
+  $("recConnector").textContent = translateTextValue(connector);
+  $("recWire").textContent = translateTextValue(wire);
+  $("impactLevel").textContent = translateTextValue(impact);
 }
 
 const wiringDiagram = {
@@ -608,6 +1209,7 @@ const wiringDiagram = {
       <dt>Safety notes</dt><dd>${item.safety}</dd>
       <dt>Basic multimeter test</dt><dd>${item.test}</dd>
     </dl>`;
+    translateDom($("componentInfo"));
   }
 };
 
@@ -727,12 +1329,13 @@ const diagnosticWizard = {
   restart() {
     diagnosisState = { symptom: null, step: 0, answers: {} };
     lastDiagnosisReport = null;
-    $("diagnosisTitle").textContent = "Choose a symptom";
-    $("diagnosisProgress").textContent = "Start";
-    $("diagnosisResult").textContent = "Select a symptom to begin.";
+    $("diagnosisTitle").textContent = t("Choose a symptom");
+    $("diagnosisProgress").textContent = t("Start");
+    $("diagnosisResult").textContent = t("Select a symptom to begin.");
     const body = $("diagnosisBody");
     body.innerHTML = `<div class="choice-grid">${Object.entries(symptomLabels).map(([key, label]) => `<button type="button" class="action-btn secondary" data-symptom="${key}">${label}</button>`).join("")}</div>`;
     body.querySelectorAll("[data-symptom]").forEach((button) => button.addEventListener("click", () => diagnosticWizard.start(button.dataset.symptom)));
+    translateDom(body);
   },
   start(symptom) {
     diagnosisState = { symptom, step: 0, answers: {} };
@@ -758,8 +1361,8 @@ const diagnosticWizard = {
   renderQuestion() {
     const questions = diagnosticQuestions[diagnosisState.symptom];
     const question = questions[diagnosisState.step];
-    $("diagnosisTitle").textContent = symptomLabels[diagnosisState.symptom];
-    $("diagnosisProgress").textContent = `Step ${diagnosisState.step + 1} of ${questions.length}`;
+    $("diagnosisTitle").textContent = translateTextValue(symptomLabels[diagnosisState.symptom]);
+    $("diagnosisProgress").textContent = currentLanguage === "zh" ? `第 ${diagnosisState.step + 1} 步，共 ${questions.length} 步` : `Step ${diagnosisState.step + 1} of ${questions.length}`;
     const body = $("diagnosisBody");
     if (question.type === "choice") {
       body.innerHTML = `<p>${question.text}</p><div class="choice-grid">${question.choices.map((choice) => `<button type="button" class="action-btn secondary" data-answer="${choice}">${choice}</button>`).join("")}</div>`;
@@ -771,35 +1374,37 @@ const diagnosticWizard = {
         if (question.type === "number") {
           const number = Number(value);
           if (!Number.isFinite(number) || number < 0) {
-            $("diagnosisResult").textContent = "Enter a valid non-negative voltage.";
+            $("diagnosisResult").textContent = t("Enter a valid non-negative voltage.");
             return;
           }
         }
         diagnosticWizard.answer(value);
       });
     }
+    translateDom(body);
   },
   finish() {
     const report = diagnosticRules.evaluate(diagnosisState.symptom, diagnosisState.answers);
-    lastDiagnosisReport = { ...report, date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString() };
+    lastDiagnosisReport = { ...report, date: new Date().toLocaleDateString(currentLanguage === "zh" ? "zh-CN" : undefined), time: formatClock(new Date()) };
     diagnosticWizard.renderResult(lastDiagnosisReport);
   },
   renderResult(report) {
     const primary = report.causes[0];
     const badgeClass = report.safetyLevel === "Critical" ? "risk-critical" : "risk-caution";
-    $("diagnosisProgress").textContent = "Diagnosis complete";
+    $("diagnosisProgress").textContent = t("Diagnosis complete");
     $("diagnosisResult").innerHTML = `${report.stop ? `<div class="risk-badge ${badgeClass}">${report.stop}</div>` : `<div class="risk-badge ${badgeClass}">[${report.safetyLevel.toUpperCase()}] Safety risk level</div>`}
       <div class="result-block"><strong>Symptom summary:</strong><p>${report.symptom}</p></div>
       <div class="result-block"><strong>Answers entered:</strong><p>${Object.entries(report.answers).map(([k, v]) => `${k}: ${v || "blank"}`).join("; ")}</p></div>
       <div class="result-block"><strong>Most likely cause:</strong><p>${primary.name} (${primary.confidence})</p></div>
       <div class="result-block"><strong>Other possible causes:</strong><ul>${report.causes.slice(1).map((c) => `<li>${c.name} (${c.confidence})</li>`).join("") || "<li>No additional cause ranked above the current result.</li>"}</ul></div>
-      <div class="result-block"><strong>Why:</strong><p>${report.why}</p></div>
+      <div class="result-block"><strong>Why the app reached the conclusion:</strong><p>${report.why}</p></div>
       <div class="result-block"><strong>Checks to perform next:</strong><ul>${report.checks.map((x) => `<li>${x}</li>`).join("")}</ul></div>
       <div class="result-block"><strong>Required tools:</strong><ul>${report.tools.map((x) => `<li>${x}</li>`).join("")}</ul></div>
       <div class="result-block"><strong>Expected multimeter readings:</strong><ul>${report.readings.map((x) => `<li>${x}</li>`).join("")}</ul></div>
       <div class="result-block"><strong>When to stop and call a professional:</strong><p>${report.stop}</p></div>
       <button type="button" class="action-btn" id="saveDiagReport">Save Diagnostic Report</button>`;
     $("saveDiagReport").addEventListener("click", () => diagnosticWizard.saveReport());
+    translateDom($("diagnosisResult"));
   },
   saveReport() {
     if (!lastDiagnosisReport) return;
@@ -815,6 +1420,7 @@ const diagnosticWizard = {
       storageManager.write(storageKeys.diagnosticReports, reports.filter((report) => String(report.id) !== button.dataset.deleteDiag));
       diagnosticWizard.renderReports();
     }));
+    translateDom($("diagnosticReports"));
   }
 };
 
@@ -913,6 +1519,7 @@ function updateHealth() {
   if (result.errors.length) {
     $("healthResults").innerHTML = "<p>Enter valid required values to calculate battery health. Supported 48V battery voltage validation range: 30V-60V.</p>";
     lastHealthResult = null;
+    translateDom($("healthResults"));
     return;
   }
   lastHealthResult = { inputs, result };
@@ -929,6 +1536,7 @@ function updateHealth() {
     <div class="result-block"><strong>Recommended action:</strong><p>${result.recommendation}</p></div>
     <div class="result-block"><strong>How this score was calculated:</strong><p>Range retention and voltage sag have high importance. Full-charge voltage, age, and cycle count have medium importance. Physical damage and very hot temperature apply a high-risk override.</p></div>
     <p class="notice">A true battery capacity test requires controlled charge/discharge equipment. This calculator provides an owner-level estimate only. Voltage varies with load, temperature, chemistry and BMS design. Resting voltage is more useful than voltage during acceleration.</p>`;
+  translateDom($("healthResults"));
 }
 
 function setupHealth() {
@@ -949,7 +1557,7 @@ function saveHealthRecord() {
   const { inputs, result } = lastHealthResult;
   records.unshift({
     id: Date.now(),
-    date: new Date().toLocaleString(),
+    date: new Date().toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined),
     voltage: inputs.restingVoltage,
     ah: inputs.ah,
     batteryAge: `${inputs.ageYears} years ${inputs.ageMonths} months`,
@@ -975,6 +1583,7 @@ function renderHealthHistory() {
     storageManager.write(storageKeys.healthRecords, records.filter((record) => String(record.id) !== button.dataset.deleteHealth));
     renderHealthHistory();
   }));
+  translateDom($("healthHistory"));
 }
 
 function exportJson(filename, data) {
@@ -1047,8 +1656,9 @@ function init() {
   updateDashboard();
   updateBatteryCalculator();
   updateUpgradeAdvisor();
+  setupLanguage();
   registerServiceWorker();
-  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, estimateRangeKm, addVoltageRecord, readVoltageHistory, batteryHealthCalculator, diagnosticRules, runInternalTests };
+  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, estimateRangeKm, addVoltageRecord, readVoltageHistory, detectLanguage, applyLanguage, findMissingTranslationKeys, batteryHealthCalculator, diagnosticRules, runInternalTests };
 }
 
 document.addEventListener("DOMContentLoaded", init);
