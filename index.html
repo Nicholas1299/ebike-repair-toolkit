@@ -123,33 +123,56 @@
           </article>
         </div>
         <div class="section-header sub-section">
-          <h2>Battery Calculator</h2>
-          <p>Clearly labelled estimates for battery energy, accessory use, and charging time.</p>
+          <h2>Battery &amp; Charging</h2>
+          <p>Focused resting-voltage SOC and realistic CC-CV charge prediction. Accessory load is handled in Upgrade Advisor.</p>
         </div>
         <div class="grid two">
           <article class="card">
-            <h3>Battery Inputs</h3>
+            <h3>Charging Inputs</h3>
             <div class="field-grid">
               <label>Battery nominal voltage <div class="input-row"><input id="batteryNominal" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
               <label>Full reference voltage <div class="input-row"><input id="batteryFull" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
-              <label>Low reference voltage <div class="input-row"><input id="batteryLow" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
               <label>Current battery voltage <div class="input-row"><input id="batteryCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>V</span></div></label>
               <label>Battery capacity <div class="input-row"><input id="batteryAh" type="number" inputmode="decimal" step="0.1" min="0"><span>Ah</span></div></label>
               <label>Charger current <div class="input-row"><input id="chargerCurrent" type="number" inputmode="decimal" step="0.1" min="0"><span>A</span></div></label>
-              <label>Accessory load <div class="input-row"><input id="accessoryLoad" type="number" inputmode="decimal" step="1" min="0"><span>W</span></div></label>
-              <label>Expected usage time <div class="input-row"><input id="usageHours" type="number" inputmode="decimal" step="0.25" min="0"><span>h</span></div></label>
+              <label>Measurement state
+                <select id="batteryMeasurementState">
+                  <option value="rested">Rested for 30 minutes</option>
+                  <option value="riding">Just finished riding</option>
+                  <option value="charging">Currently charging</option>
+                  <option value="unplugged">Just unplugged</option>
+                </select>
+              </label>
+              <label>Battery health adjustment <div class="input-row"><input id="batteryHealthAdjust" type="number" inputmode="decimal" step="1" min="40" max="100"><span>%</span></div></label>
             </div>
             <div id="batteryValidation" class="validation-message" aria-live="polite"></div>
+            <div class="toolbar compact">
+              <button class="action-btn primary" id="batteryStartCharging" type="button">Start Charging</button>
+              <button class="action-btn secondary" id="batteryFinishCharging" type="button">Finish Charging</button>
+            </div>
           </article>
           <article class="card result-card">
-            <h3>Calculated Estimates</h3>
+            <h3>Charging Prediction</h3>
             <div class="metric"><span>Total battery energy</span><strong id="totalWh">--</strong></div>
-            <div class="metric"><span>Estimated remaining percentage</span><strong id="remainingPercent">--</strong></div>
+            <div class="metric"><span>Resting-voltage SOC</span><strong id="remainingPercent">--</strong></div>
             <div class="metric"><span>Estimated remaining Wh</span><strong id="remainingWh">--</strong></div>
-            <div class="metric"><span>Accessory energy use</span><strong id="accessoryWh">--</strong></div>
-            <div class="metric"><span>Battery consumed by accessories</span><strong id="accessoryPercent">--</strong></div>
-            <div class="metric"><span>Approximate charging time</span><strong id="chargeTime">--</strong></div>
-            <p class="notice">Estimate only: voltage sag, battery age, temperature, BMS limits, and load can change real results.</p>
+            <div class="metric"><span>Best estimate</span><strong id="batteryBestEstimate">--</strong></div>
+            <div class="metric"><span>Expected range</span><strong id="batteryExpectedRange">--</strong></div>
+            <div class="metric"><span>Estimated completion time</span><strong id="batteryCompletionTime">--</strong></div>
+            <div class="metric"><span>Confidence level</span><strong id="batteryPredictionConfidence">--</strong></div>
+            <div class="metric"><span>Charging status</span><strong id="batteryChargingStatus">--</strong></div>
+            <p id="batteryPersonalization" class="notice">Personalized prediction improves after saved charging sessions.</p>
+            <p class="notice">Estimate only: CC-CV charging slows near full. Voltage varies with load, temperature, battery chemistry and BMS design.</p>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <h3>Charging History</h3>
+            <div id="chargingHistoryList" class="history-list compact-history" aria-live="polite"></div>
+          </article>
+          <article class="card">
+            <h3>Battery Trend</h3>
+            <div class="chart-shell"><svg id="chargingTrendChart" role="img" aria-label="Charging history trend"></svg></div>
           </article>
         </div>
       </section>

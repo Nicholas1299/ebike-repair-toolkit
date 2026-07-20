@@ -23,8 +23,9 @@ The app uses plain HTML, CSS, inline SVG, and vanilla JavaScript. It has no back
 - Battery full-charge time prediction using current voltage, target full voltage, charger current, and charge efficiency.
 - Voltage History chart using plain SVG, with date/time, voltage, estimated percentage, and charging/resting status.
 - Simple voltage record form with localStorage persistence.
-- Charge Predictor page with editable ebike model, battery specification, controller specification, charger settings, remaining Wh, energy-to-full, and today's note.
-- Battery Calculator inside the Charge Predictor page for energy, remaining percentage estimate, accessory energy use, accessory battery impact, and approximate charging time.
+- Battery & Charging module with rested-voltage SOC lookup, measurement-state selection, battery-health adjustment, CC-CV time prediction, confidence level, expected range, completion time, charging session buttons, charging history, and battery trend.
+- Bike specifications on the Charge Predictor page show editable ebike model, battery specification, controller specification, charger settings, remaining Wh, energy-to-full, total battery energy, and today's note.
+- Accessory energy and load calculations are kept only in Upgrade Advisor to avoid duplicate estimates.
 - Upgrade Advisor for planned 12V accessories, converter load, input current, fuse, connector, wire, and safety status.
 - MC Pro Wiring interactive inline-SVG diagram for the JIMOVE MC Pro 3.0 accessory installation.
 - Fault Diagnosis guided rule-based wizard with saved diagnostic reports, JSON export, delete, and print.
@@ -131,13 +132,15 @@ The diagram does not claim that factory wire colours or pinouts are confirmed. I
 
 接线图基于已知 MC Pro 3.0 系统资料和车主配件安装方案。原厂线色和接头针脚必须用万用表实物确认。接线图不声称原厂线色或针脚已经确认，也不显示或建议解速、旁路限速、修改控制器电流，或从仪表、油门、Hall 传感器、刹车传感器、电机相线为配件取电。
 
-## Battery Calculator Limitations
+## Battery & Charging Limitations
 
 ## 电池计算限制
 
 Voltage-based battery percentage is an estimate only. Voltage varies with load, temperature, battery chemistry, battery age, and BMS design. Resting voltage is more useful than voltage measured during acceleration.
 
-Full-charge time prediction is also an estimate. Charging slows near full and real charge time depends on charger behaviour, BMS limits, battery temperature, cell balance, battery age, and whether the measured voltage is truly resting.
+Full-charge time prediction is also an estimate. The Battery & Charging module uses a CC-CV style estimate, a realistic expected range, and a confidence level instead of claiming minute-level certainty. Real charge time depends on charger behaviour, BMS limits, battery temperature, cell balance, battery age, measurement state, and whether the measured voltage is truly resting.
+
+Charging history is stored locally and used to personalize future predictions by comparing previous predicted and actual charge sessions. Accessory load, accessory Wh use, and converter sizing are intentionally handled only in Upgrade Advisor.
 
 A true battery capacity test requires controlled charge/discharge equipment. The Battery Health section provides an owner-level estimate only.
 
@@ -169,7 +172,7 @@ A true battery capacity test requires controlled charge/discharge equipment. The
 
 ## localStorage 与数据导出
 
-The app stores editable dashboard values, charging status, voltage-history records, saved diagnostic reports, and battery-health history in browser localStorage on the same device and browser.
+The app stores editable dashboard values, charging status, voltage-history records, Battery & Charging session history, saved diagnostic reports, and battery-health history in browser localStorage on the same device and browser.
 
 Diagnostic reports and health records can be exported as JSON from inside the app. Voltage history is kept locally for the Home chart. JSON export is useful before clearing browser data or moving records to another device.
 
@@ -186,8 +189,8 @@ Run the app locally and test:
 - English to Chinese and Chinese to English language switching.
 - Saved language preference after reload or PWA reopen.
 - Voltage History chart and Add Voltage Record form.
-- Charge Predictor settings and full-charge time prediction.
-- Battery calculations.
+- Battery & Charging measurement state, health adjustment, best estimate, expected range, confidence, Start Charging, Finish Charging, local charging history, and battery trend.
+- Upgrade Advisor accessory energy and load calculations.
 - Upgrade Advisor checkboxes and editable watt values.
 - Wiring diagram component taps and display filter buttons.
 - Multiple Fault Diagnosis paths, including stop-use warnings.

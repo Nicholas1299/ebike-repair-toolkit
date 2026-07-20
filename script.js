@@ -2,7 +2,9 @@ const storageKeys = {
   dashboard: "ebikeRepairToolkit.dashboard",
   diagnosticReports: "ebikeRepairToolkit.diagnosticReports.v02",
   healthRecords: "ebikeRepairToolkit.healthRecords.v02",
-  voltageHistory: "ebikeRepairToolkit.voltageHistory.v01"
+  voltageHistory: "ebikeRepairToolkit.voltageHistory.v01",
+  chargingHistory: "ebikeRepairToolkit.chargingHistory.v01",
+  activeChargingSession: "ebikeRepairToolkit.activeChargingSession.v01"
 };
 
 const languageKey = "mcProLanguage";
@@ -66,7 +68,45 @@ const translations = {
       "Battery specification": "电池规格",
       "Controller specification": "控制器规格",
       "Today's Note": "今日备注",
-      "Battery Calculator": "电池计算器",
+      "Battery & Charging": "电池与充电",
+      "Focused resting-voltage SOC and realistic CC-CV charge prediction. Accessory load is handled in Upgrade Advisor.": "专注于静置电压电量估算和更真实的 CC-CV 充电预测。配件负载请在升级建议中计算。",
+      "Charging Inputs": "充电输入",
+      "Measurement state": "测量状态",
+      "Rested for 30 minutes": "已静置 30 分钟",
+      "Just finished riding": "刚骑行结束",
+      "Currently charging": "正在充电",
+      "Just unplugged": "刚拔下充电器",
+      "Battery health adjustment": "电池健康调整",
+      "Finish Charging": "完成充电",
+      "Charging Prediction": "充电预测",
+      "Resting-voltage SOC": "静置电压电量",
+      "Best estimate": "最佳估算",
+      "Expected range": "预计范围",
+      "Estimated completion time": "预计完成时间",
+      "Confidence level": "可信度",
+      "Charging status": "充电状态",
+      "Personalized prediction improves after saved charging sessions.": "保存充电记录后，个性化预测会更准确。",
+      "Charging History": "充电记录",
+      "Battery Trend": "电池趋势",
+      "Charging history trend": "充电记录趋势",
+      "Charging session active": "充电记录进行中",
+      "No active charging session": "没有正在记录的充电",
+      "Personalized by previous sessions": "已根据过往充电记录个性化",
+      "sessions": "次记录",
+      "best estimate": "最佳估算",
+      "actual": "实际",
+      "predicted": "预测",
+      "Finished": "完成",
+      "No charging history yet.": "暂无充电记录。",
+      "Save at least two charging sessions to show a trend.": "至少保存两次充电记录后才会显示趋势。",
+      "Charging trend": "充电趋势",
+      "Latest sessions": "最近充电记录",
+      "Start a charging session before finishing it.": "请先开始充电记录，然后再完成记录。",
+      "Battery health adjustment must be between 40% and 100%.": "电池健康调整必须在 40% 到 100% 之间。",
+      "Rested voltage gives the most useful owner-level SOC estimate.": "静置电压最适合车主级电量估算。",
+      "Recent riding can depress voltage, so the real resting SOC may be higher.": "刚骑行后电压可能被负载拉低，实际静置电量可能更高。",
+      "Charging voltage reads high and is less reliable for SOC.": "充电中的电压读数偏高，用于估算电量的可靠性较低。",
+      "Surface charge can make voltage look higher just after unplugging.": "刚拔下充电器时表面电荷会让电压看起来偏高。",
       "Clearly labelled estimates for battery energy, accessory use, and charging time.": "清楚标示电池能量、配件用电和充电时间估算。",
       "Battery Inputs": "电池输入",
       "Battery nominal voltage": "电池标称电压",
@@ -509,13 +549,40 @@ const defaults = {
   },
   battery: {
     nominal: 48,
-    full: 54.6,
+    full: 54.1,
     low: 40,
     current: "50.0",
     ah: 19.2,
     charger: 3,
-    accessoryLoad: 0,
-    usageHours: 1
+    measurementState: "rested",
+    healthAdjust: 100
+  }
+};
+
+const measurementStateConfig = {
+  rested: {
+    confidence: 0.95,
+    socOffset: 0,
+    label: "Rested for 30 minutes",
+    note: "Rested voltage gives the most useful owner-level SOC estimate."
+  },
+  riding: {
+    confidence: 0.68,
+    socOffset: 4,
+    label: "Just finished riding",
+    note: "Recent riding can depress voltage, so the real resting SOC may be higher."
+  },
+  charging: {
+    confidence: 0.55,
+    socOffset: -6,
+    label: "Currently charging",
+    note: "Charging voltage reads high and is less reliable for SOC."
+  },
+  unplugged: {
+    confidence: 0.72,
+    socOffset: -3,
+    label: "Just unplugged",
+    note: "Surface charge can make voltage look higher just after unplugging."
   }
 };
 
@@ -1103,40 +1170,256 @@ function setupVoltageHistory() {
   renderVoltageHistory();
 }
 
+function readChargingHistory() {
+  const records = storageManager.read(storageKeys.chargingHistory, []);
+  return Array.isArray(records) ? records : [];
+}
+
+function saveChargingHistory(records) {
+  storageManager.write(storageKeys.chargingHistory, records.slice(0, 50));
+}
+
+function getActiveChargingSession() {
+  return storageManager.read(storageKeys.activeChargingSession, null);
+}
+
+function setActiveChargingSession(session) {
+  if (session) storageManager.write(storageKeys.activeChargingSession, session);
+  else localStorage.removeItem(storageKeys.activeChargingSession);
+}
+
+function getChargingPersonalization() {
+  const ratios = readChargingHistory()
+    .filter((record) => Number.isFinite(record.actualHours) && Number.isFinite(record.predictedHours) && record.predictedHours > 0.2)
+    .slice(0, 6)
+    .map((record) => record.actualHours / record.predictedHours)
+    .filter((ratio) => Number.isFinite(ratio) && ratio > 0);
+  if (!ratios.length) return { ratio: 1, count: 0 };
+  const average = ratios.reduce((sum, value) => sum + value, 0) / ratios.length;
+  return { ratio: clamp(average, 0.75, 1.35), count: ratios.length };
+}
+
+function roundHoursToTenMinutes(hours) {
+  if (!Number.isFinite(hours)) return null;
+  return Math.max(0, Math.round(hours * 6) / 6);
+}
+
+function estimateCcCvCharge({ voltage, ah, charger, fullVoltage, healthAdjust, measurementState }) {
+  const state = measurementStateConfig[measurementState] || measurementStateConfig.rested;
+  const baseSoc = interpolateSoc(voltage);
+  const targetSoc = interpolateSoc(fullVoltage);
+  const errors = [];
+  if (baseSoc == null || targetSoc == null) errors.push(t("Voltage must be within the supported 40V-54.1V prediction range."));
+  if (!Number.isFinite(ah) || ah <= 0) errors.push(t("Battery capacity must be greater than zero."));
+  if (!Number.isFinite(charger) || charger <= 0) errors.push(t("Charger current must be greater than zero."));
+  if (!Number.isFinite(healthAdjust) || healthAdjust < 40 || healthAdjust > 100) errors.push(t("Battery health adjustment must be between 40% and 100%."));
+  if (errors.length) return { errors };
+
+  const adjustedSoc = clamp(baseSoc + state.socOffset, 0, 100);
+  const usableAh = ah * (healthAdjust / 100);
+  const nominalWh = Number.isFinite(ah) ? batteryData.nominalVoltage * ah : 0;
+  if (targetSoc <= adjustedSoc) {
+    const personalization = getChargingPersonalization();
+    return {
+      errors: [],
+      baseSoc,
+      adjustedSoc,
+      targetSoc,
+      bestHours: 0,
+      rangeLow: 0,
+      rangeHigh: 0,
+      confidenceLabel: state.confidence >= 0.7 ? "High" : "Medium",
+      confidenceScore: clamp(state.confidence * 100, 50, 98),
+      remainingWh: nominalWh * (adjustedSoc / 100) * (healthAdjust / 100),
+      nominalWh,
+      state,
+      personalization,
+      unpersonalizedHours: 0
+    };
+  }
+
+  const socGap = (targetSoc - adjustedSoc) / 100;
+  const ccHours = (usableAh * socGap) / charger;
+  const cvShare = targetSoc >= 95 ? 0.22 : targetSoc >= 85 ? 0.12 : 0.05;
+  const cvHours = Math.max(targetSoc >= 95 ? 0.3 : 0.1, ccHours * cvShare);
+  const personalization = getChargingPersonalization();
+  const unpersonalizedHours = ccHours + cvHours;
+  const bestHours = roundHoursToTenMinutes(unpersonalizedHours * personalization.ratio);
+  const uncertainty = state.confidence >= 0.9 && personalization.count >= 2 ? 0.16 : state.confidence >= 0.7 ? 0.24 : 0.34;
+  const rangePad = Math.max(0.25, bestHours * uncertainty);
+  const rangeLow = roundHoursToTenMinutes(Math.max(0, bestHours - rangePad));
+  const rangeHigh = roundHoursToTenMinutes(bestHours + rangePad);
+  const confidenceScore = clamp((state.confidence * 100) + Math.min(personalization.count, 4) * 4 - (healthAdjust < 75 ? 8 : 0), 35, 98);
+  const confidenceLabel = confidenceScore >= 82 ? "High" : confidenceScore >= 62 ? "Medium" : "Low";
+  return {
+    errors: [],
+    baseSoc,
+    adjustedSoc,
+    targetSoc,
+    bestHours,
+    rangeLow,
+    rangeHigh,
+    confidenceLabel,
+    confidenceScore,
+    remainingWh: nominalWh * (adjustedSoc / 100) * (healthAdjust / 100),
+    nominalWh,
+    state,
+    personalization,
+    unpersonalizedHours
+  };
+}
+
+function formatChargingRange(low, high) {
+  return `${formatDuration(low)} - ${formatDuration(high)}`;
+}
+
+function formatCompletionRange(low, high) {
+  const start = new Date(Date.now() + low * 60 * 60 * 1000);
+  const end = new Date(Date.now() + high * 60 * 60 * 1000);
+  return `${formatClock(start)} - ${formatClock(end)}`;
+}
+
+function getCurrentChargingPrediction() {
+  return estimateCcCvCharge({
+    voltage: numberValue("batteryCurrent"),
+    ah: numberValue("batteryAh"),
+    charger: numberValue("chargerCurrent"),
+    fullVoltage: numberValue("batteryFull"),
+    healthAdjust: numberValue("batteryHealthAdjust"),
+    measurementState: $("batteryMeasurementState").value
+  });
+}
+
 function updateBatteryCalculator() {
   const nominal = numberValue("batteryNominal");
   const full = numberValue("batteryFull");
-  const low = numberValue("batteryLow");
   const current = numberValue("batteryCurrent");
   const ah = numberValue("batteryAh");
   const charger = numberValue("chargerCurrent");
-  const accessoryLoad = numberValue("accessoryLoad");
-  const usageHours = numberValue("usageHours");
+  const healthAdjust = numberValue("batteryHealthAdjust");
   const errors = [];
   if (nominal <= 0) errors.push(t("Nominal voltage must be greater than zero."));
   if (ah <= 0) errors.push(t("Battery capacity must be greater than zero."));
-  if ([full, low, current, charger, accessoryLoad, usageHours].some((value) => value < 0)) errors.push(t("Negative values are not valid."));
-  if (current > 60 || full > 60 || low > 60) errors.push(t("Supported 48V battery voltage range is 0V-60V for this calculator."));
-  if (full <= low) errors.push(t("Full reference voltage must be higher than low reference voltage."));
+  if ([full, current, charger, healthAdjust].some((value) => value < 0)) errors.push(t("Negative values are not valid."));
+  if (current > 60 || full > 60) errors.push(t("Supported 48V battery voltage range is 0V-60V for this calculator."));
+  if (healthAdjust < 40 || healthAdjust > 100) errors.push(t("Battery health adjustment must be between 40% and 100%."));
+  if (full <= batteryData.lowVoltage) errors.push(t("Full reference voltage must be higher than low reference voltage."));
+  const prediction = errors.length ? { errors } : getCurrentChargingPrediction();
+  const allErrors = [...errors, ...(prediction.errors || [])];
   $("batteryValidation").textContent = errors.join(" ");
-  if (errors.length) {
-    ["totalWh", "remainingPercent", "remainingWh", "accessoryWh", "accessoryPercent", "chargeTime"].forEach((id) => {
+  if (allErrors.length) {
+    $("batteryValidation").textContent = Array.from(new Set(allErrors)).join(" ");
+    ["totalWh", "remainingPercent", "remainingWh", "batteryBestEstimate", "batteryExpectedRange", "batteryCompletionTime", "batteryPredictionConfidence"].forEach((id) => {
       $(id).textContent = t("Check inputs");
     });
+    $("batteryChargingStatus").textContent = getActiveChargingSession() ? t("Charging session active") : t("No active charging session");
+    renderChargingHistory();
     return;
   }
   const totalWh = nominal * ah;
-  const percent = estimatedPercent(current, low, full);
-  const remainingWh = totalWh * (percent / 100);
-  const accessoryWh = accessoryLoad * usageHours;
-  const accessoryPercent = totalWh > 0 ? (accessoryWh / totalWh) * 100 : 0;
-  const chargeTime = charger > 0 ? (ah * ((100 - percent) / 100)) / charger : 0;
   $("totalWh").textContent = `${formatNumber(totalWh, 1)} Wh`;
-  $("remainingPercent").textContent = `${formatNumber(percent, 0)}% ${t("estimate")}`;
-  $("remainingWh").textContent = `${formatNumber(remainingWh, 1)} Wh`;
-  $("accessoryWh").textContent = `${formatNumber(accessoryWh, 1)} Wh`;
-  $("accessoryPercent").textContent = `${formatNumber(accessoryPercent, 1)}% ${t("estimate")}`;
-  $("chargeTime").textContent = charger > 0 ? `${formatNumber(chargeTime, 1)} h ${t("estimate")}` : t("No charger current");
+  $("remainingPercent").textContent = `${formatNumber(prediction.adjustedSoc, 0)}% ${t("estimate")}`;
+  $("remainingWh").textContent = `${formatNumber(prediction.remainingWh, 1)} Wh`;
+  $("batteryBestEstimate").textContent = formatDuration(prediction.bestHours);
+  $("batteryExpectedRange").textContent = formatChargingRange(prediction.rangeLow, prediction.rangeHigh);
+  $("batteryCompletionTime").textContent = formatCompletionRange(prediction.rangeLow, prediction.rangeHigh);
+  $("batteryPredictionConfidence").textContent = `${t(prediction.confidenceLabel)} (${formatNumber(prediction.confidenceScore, 0)}%)`;
+  $("batteryChargingStatus").textContent = getActiveChargingSession() ? t("Charging session active") : t("No active charging session");
+  $("batteryPersonalization").textContent = prediction.personalization.count
+    ? `${t("Personalized by previous sessions")}: ${prediction.personalization.count} ${t("sessions")}. ${t(prediction.state.note)}`
+    : `${t("Personalized prediction improves after saved charging sessions.")} ${t(prediction.state.note)}`;
+  renderChargingHistory();
+}
+
+function startBatteryChargingSession() {
+  const prediction = getCurrentChargingPrediction();
+  if (prediction.errors && prediction.errors.length) {
+    $("batteryValidation").textContent = prediction.errors.join(" ");
+    return;
+  }
+  const session = {
+    id: Date.now(),
+    startTime: new Date().toISOString(),
+    startVoltage: numberValue("batteryCurrent"),
+    startSoc: prediction.adjustedSoc,
+    predictedHours: prediction.bestHours,
+    predictedRangeLow: prediction.rangeLow,
+    predictedRangeHigh: prediction.rangeHigh,
+    measurementState: $("batteryMeasurementState").value,
+    healthAdjust: numberValue("batteryHealthAdjust")
+  };
+  setActiveChargingSession(session);
+  chargingActive = true;
+  updateDashboard();
+  updateBatteryCalculator();
+}
+
+function finishBatteryChargingSession() {
+  const session = getActiveChargingSession();
+  if (!session) {
+    $("batteryValidation").textContent = t("Start a charging session before finishing it.");
+    return;
+  }
+  const endTime = new Date();
+  const startTime = new Date(session.startTime);
+  const actualHours = Math.max(0, (endTime.getTime() - startTime.getTime()) / 3600000);
+  const endVoltage = numberValue("batteryCurrent");
+  const endSoc = interpolateSoc(endVoltage);
+  const record = {
+    ...session,
+    endTime: endTime.toISOString(),
+    endVoltage,
+    endSoc,
+    actualHours,
+    completed: true
+  };
+  saveChargingHistory([record, ...readChargingHistory()]);
+  setActiveChargingSession(null);
+  chargingActive = false;
+  updateDashboard();
+  updateBatteryCalculator();
+}
+
+function renderChargingHistory() {
+  const list = $("chargingHistoryList");
+  const chart = $("chargingTrendChart");
+  if (!list || !chart) return;
+  const records = readChargingHistory();
+  const active = getActiveChargingSession();
+  const activeHtml = active ? `<div class="history-item voltage-row"><p><strong>${t("Charging session active")}</strong></p><p>${new Date(active.startTime).toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined)} | ${formatNumber(active.startVoltage, 1)}V | ${formatDuration(active.predictedHours)} ${t("best estimate")}</p></div>` : "";
+  if (!records.length && !activeHtml) {
+    list.innerHTML = `<p class="empty-state">${t("No charging history yet.")}</p>`;
+  } else {
+    list.innerHTML = activeHtml + records.slice(0, 8).map((record) => {
+      const start = new Date(record.startTime).toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined);
+      const end = new Date(record.endTime).toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined);
+      return `<div class="history-item voltage-row"><p><strong>${start}</strong></p><p>${formatNumber(record.startVoltage, 1)}V -> ${formatNumber(record.endVoltage, 1)}V | ${formatDuration(record.actualHours)} ${t("actual")} | ${formatDuration(record.predictedHours)} ${t("predicted")}</p><p class="muted">${t("Finished")}: ${end}</p></div>`;
+    }).join("");
+  }
+
+  const plotted = records.slice(0, 10).reverse();
+  if (plotted.length < 2) {
+    chart.setAttribute("viewBox", "0 0 640 220");
+    chart.innerHTML = `<rect x="0" y="0" width="640" height="220" rx="14" fill="#0f151d"></rect><text x="32" y="112" fill="#a6b4c2" font-size="18">${t("Save at least two charging sessions to show a trend.")}</text>`;
+    return;
+  }
+  const width = 640;
+  const height = 220;
+  const pad = 34;
+  const minVoltage = Math.min(...plotted.map((record) => Number(record.startVoltage)), ...plotted.map((record) => Number(record.endVoltage))) - 0.4;
+  const maxVoltage = Math.max(...plotted.map((record) => Number(record.startVoltage)), ...plotted.map((record) => Number(record.endVoltage))) + 0.4;
+  const span = Math.max(1, maxVoltage - minVoltage);
+  const xStep = (width - pad * 2) / Math.max(1, plotted.length - 1);
+  const toY = (voltage) => height - pad - ((voltage - minVoltage) / span) * (height - pad * 2);
+  const points = plotted.map((record, index) => `${pad + index * xStep},${toY(Number(record.endVoltage))}`).join(" ");
+  const circles = plotted.map((record, index) => {
+    const x = pad + index * xStep;
+    const y = toY(Number(record.endVoltage));
+    const title = `${new Date(record.endTime).toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined)} | ${formatNumber(record.endVoltage, 1)}V | ${formatNumber(record.endSoc, 0)}%`;
+    return `<circle cx="${x}" cy="${y}" r="7" fill="#2dd4bf" stroke="#0b0f14" stroke-width="3"><title>${title}</title></circle>`;
+  }).join("");
+  chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  chart.innerHTML = `<rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="#0f151d"></rect><line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#263544"></line><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="#263544"></line><polyline fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${points}"></polyline>${circles}<text x="${pad}" y="24" fill="#eef4f8" font-size="14" font-weight="800">${t("Charging trend")}</text><text x="${width - pad}" y="${height - 10}" fill="#a6b4c2" text-anchor="end" font-size="12">${t("Latest sessions")}</text>`;
 }
 
 function renderAccessories() {
@@ -1658,13 +1941,17 @@ function setupInputs() {
   ["dashModel", "dashBatterySpec", "dashControllerSpec", "dashVoltage", "dashChargerCurrent", "dashTargetVoltage", "dashChargeEfficiency", "dashNote"].forEach((id) => $(id).addEventListener("input", updateDashboard));
   $("batteryNominal").value = defaults.battery.nominal;
   $("batteryFull").value = defaults.battery.full;
-  $("batteryLow").value = defaults.battery.low;
   $("batteryCurrent").value = defaults.battery.current;
   $("batteryAh").value = defaults.battery.ah;
   $("chargerCurrent").value = defaults.battery.charger;
-  $("accessoryLoad").value = defaults.battery.accessoryLoad;
-  $("usageHours").value = defaults.battery.usageHours;
-  ["batteryNominal", "batteryFull", "batteryLow", "batteryCurrent", "batteryAh", "chargerCurrent", "accessoryLoad", "usageHours"].forEach((id) => $(id).addEventListener("input", updateBatteryCalculator));
+  $("batteryMeasurementState").value = defaults.battery.measurementState;
+  $("batteryHealthAdjust").value = defaults.battery.healthAdjust;
+  ["batteryNominal", "batteryFull", "batteryCurrent", "batteryAh", "chargerCurrent", "batteryMeasurementState", "batteryHealthAdjust"].forEach((id) => {
+    const eventName = $(id).tagName === "SELECT" ? "change" : "input";
+    $(id).addEventListener(eventName, updateBatteryCalculator);
+  });
+  $("batteryStartCharging").addEventListener("click", startBatteryChargingSession);
+  $("batteryFinishCharging").addEventListener("click", finishBatteryChargingSession);
 }
 
 function runInternalTests() {
@@ -1703,10 +1990,11 @@ function init() {
   setupHealth();
   updateDashboard();
   updateBatteryCalculator();
+  renderChargingHistory();
   updateUpgradeAdvisor();
   setupLanguage();
   registerServiceWorker();
-  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, estimateRangeKm, addVoltageRecord, readVoltageHistory, detectLanguage, applyLanguage, findMissingTranslationKeys, batteryHealthCalculator, diagnosticRules, runInternalTests };
+  window.ebikeToolkit = { interpolateSoc, estimateFullChargeTime, estimateCcCvCharge, estimateRangeKm, addVoltageRecord, readVoltageHistory, readChargingHistory, detectLanguage, applyLanguage, findMissingTranslationKeys, batteryHealthCalculator, diagnosticRules, runInternalTests };
 }
 
 document.addEventListener("DOMContentLoaded", init);

@@ -188,6 +188,27 @@ test("upgrade advisor calculates 80W low load", () => {
 test("battery health default Wh", () => near(48 * 19.2, 921.6, 0.01));
 test("battery health SOC interpolation", () => near(context.interpolateSoc(50.25), 67.5, 0.01));
 test("full-charge prediction returns finite time", () => context.window.ebikeToolkit.estimateFullChargeTime(50, 3, 54.1, 88).hours > 2);
+test("battery page no longer duplicates accessory inputs", () => !ids.includes("accessoryLoad") && !ids.includes("usageHours"));
+test("CC-CV battery charging prediction uses SOC table", () => {
+  elementsById.batteryCurrent.value = "50.0";
+  elementsById.batteryMeasurementState.value = "rested";
+  context.updateBatteryCalculator();
+  return elementsById.remainingPercent.textContent.includes("65") && elementsById.batteryBestEstimate.textContent !== "--";
+});
+test("measurement state changes prediction confidence", () => {
+  elementsById.batteryCurrent.value = "50.0";
+  elementsById.batteryMeasurementState.value = "charging";
+  context.updateBatteryCalculator();
+  return elementsById.batteryPredictionConfidence.textContent.includes("Low");
+});
+test("charging session history saves actual session", () => {
+  elementsById.batteryMeasurementState.value = "rested";
+  elementsById.batteryStartCharging.click();
+  elementsById.batteryCurrent.value = "54.1";
+  elementsById.batteryFinishCharging.click();
+  const records = JSON.parse(local["ebikeRepairToolkit.chargingHistory.v01"]);
+  return records.length === 1 && Number.isFinite(records[0].actualHours) && elementsById.chargingHistoryList.innerHTML.includes("predicted");
+});
 test("browser language detection selects Chinese for zh browser", () => {
   context.localStorage.removeItem("mcProLanguage");
   context.navigator.language = "zh-SG";

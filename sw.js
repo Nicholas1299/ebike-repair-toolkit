@@ -1,4 +1,4 @@
-const CACHE_NAME = "mc-pro-toolkit-v03";
+const CACHE_NAME = "mc-pro-toolkit-v04";
 const APP_FILES = [
   "./",
   "index.html",
