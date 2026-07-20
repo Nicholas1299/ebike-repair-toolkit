@@ -74,6 +74,8 @@ ids.forEach((id) => {
 });
 elementsById.langZh.dataset.lang = "zh";
 elementsById.langEn.dataset.lang = "en";
+elementsById.langZh.textContent = "中文";
+elementsById.langEn.textContent = "EN";
 ["dashboardPanel", "batteryPanel", "upgradePanel", "wiringPanel", "diagnosisPanel", "healthPanel"].forEach((id) => {
   elementsById[id].className = "tab-panel";
   elementsById[id].classList.add("tab-panel");
@@ -199,7 +201,7 @@ test("switching to Chinese updates html lang and persists", () => {
 });
 test("switching back to English updates html lang", () => {
   context.window.ebikeToolkit.applyLanguage("en");
-  return document.documentElement.lang === "en" && local.mcProLanguage === "en" && elementsById.startChargingBtn.textContent.includes("Charging");
+  return document.documentElement.lang === "en" && local.mcProLanguage === "en" && elementsById.startChargingBtn.textContent.includes("Charging") && elementsById.langEn.textContent === "EN";
 });
 test("Chinese charge time uses translated duration", () => {
   context.window.ebikeToolkit.applyLanguage("zh");
